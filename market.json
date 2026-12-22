@@ -1,0 +1,36 @@
+{
+  "homepage": "https://github.com/indium-app/indium-app-website",
+  "siteURL": "https://indium-app.github.io",
+  "pagesRepo": "indium-app/indium-app.github.io",
+  "signingEnvironment": "signing",
+  "bundleURLs": [
+    "https://github.com/indium-app/indium-app-website/releases/download/{list}-{id}-{version}/{sha256}.tar"
+  ],
+  "serialOffset": 0,
+  "tool": {
+    "repo": "https://github.com/HuJK/indium-download-manager",
+    "commit": "5fc2040607c01d061d64141b226546c93108a6c0"
+  },
+  "lists": [
+    {
+      "name": "store",
+      "id": "official",
+      "title": "官方插件目錄",
+      "description": "App Store 版和完整版都能裝的插件。",
+      "accepts": ["build"],
+      "publicKey": "96M0DV73VoCd3lxAZ/89P6w43pGkzJzRD1CeE4mTS5I=",
+      "signingKeySecret": "MARKET_SIGNING_KEY_STORE",
+      "expiresDays": 30
+    },
+    {
+      "name": "full",
+      "id": "official-full",
+      "title": "官方插件目錄（延伸）",
+      "description": "只有完整版能裝的插件。",
+      "accepts": ["build"],
+      "publicKey": "e14R3WKHXcsIDSIf9b8bzPn8JTOnOsnpPu7sRWg0/hA=",
+      "signingKeySecret": "MARKET_SIGNING_KEY_FULL",
+      "expiresDays": 30
+    }
+  ]
+}

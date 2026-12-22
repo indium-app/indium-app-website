@@ -1,0 +1,19 @@
+{
+  "id": "parts",
+  "name": "分段檔案",
+  "version": "1.0.0",
+  "author": "你的名字",
+  "summary": "下載 files.example 上切成好幾段的檔案，抓完接成一個。",
+  "type": "task",
+  "accepts": { "urls": ["*://files.example/split/*"] },
+  "operation": {
+    "env": "js",
+    "entry": "operation.js",
+    "permissions": { "network": ["files.example"] }
+  },
+  "engine": {
+    "env": "js",
+    "entry": "engine.js",
+    "permissions": { "transfers": true }
+  }
+}

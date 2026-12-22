@@ -1,0 +1,15 @@
+{
+  "id": "inbox",
+  "name": "收件匣",
+  "version": "1.0.0",
+  "author": "你的名字",
+  "summary": "丟進來的連結都放進同一個資料夾任務，只要同意一次。",
+  "type": "daemon",
+  "accepts": { "schemes": ["inbox"] },
+  "runtime": {
+    "env": "js",
+    "entry": "daemon.js",
+    "pages": [ { "id": "main", "title": "收件匣", "entry": "ui/index.html" } ],
+    "permissions": { "tasks": true, "transfers": true, "storage": true }
+  }
+}

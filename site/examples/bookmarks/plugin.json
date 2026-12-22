@@ -1,0 +1,14 @@
+{
+  "id": "bookmarks",
+  "name": "下載書籤",
+  "version": "1.0.0",
+  "author": "你的名字",
+  "summary": "記下常下載的連結，一次全部下載。",
+  "type": "task",
+  "operation": {
+    "env": "js",
+    "entry": "operation.js",
+    "pages": [ { "id": "main", "title": "書籤", "entry": "ui/index.html" } ],
+    "permissions": { "tasks": true, "storage": true }
+  }
+}

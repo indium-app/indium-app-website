@@ -1,0 +1,18 @@
+{
+  "id": "album",
+  "name": "範例相簿",
+  "version": "1.0.0",
+  "author": "你的名字",
+  "summary": "把 photos.example 的相簿連結變成一個資料夾任務。",
+  "type": "task",
+  "accepts": { "urls": ["*://photos.example/album/*"] },
+  "operation": {
+    "env": "js",
+    "entry": "operation.js",
+    "permissions": { "network": ["photos.example"] }
+  },
+  "newTask": [
+    { "name": "size", "title": "圖片大小", "type": "select", "value": "large",
+      "options": [ { "label": "原始大小", "value": "large" }, { "label": "縮圖", "value": "small" } ] }
+  ]
+}

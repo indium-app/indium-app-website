@@ -15,7 +15,7 @@ description: plugin.json 的全部欄位。
 | `type` | `string` | [`task`（預設）、`daemon`、`script`](#type) |
 | `author`、`summary`、`description` | `string` | 作者、一行說明、插件目錄上的長說明 |
 | `homepage` | `string` | https 網址 |
-| `icon` | `string` | 插件裡的圖檔 |
+| `icon` | `string` | 插件裡的圖檔，正方形，PNG、JPEG、GIF、WebP 或 ICO。顯示成 40×40 點，120 像素以上才清楚。超過 256 KB 的不會出現在插件目錄 |
 | `minAppVersion` | `string` | 需要的 App 版本，插件目錄會看 |
 | `operation` | [`Operation`](#operation) | UI |
 | `engine` | [`Engine`](#engine) | Task |

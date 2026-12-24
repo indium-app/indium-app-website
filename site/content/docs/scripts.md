@@ -69,4 +69,4 @@ host.post(data: any): void
 "attach": { "auto": ["official/wide-video"], "manual": "*" }
 ```
 
-內建的「網頁下載」是 `"manual": "*"`。
+預裝的「網頁下載」是 `"manual": "*"`。

@@ -1,0 +1,17 @@
+{
+  "id": "locker",
+  "name": "Locked Files",
+  "version": "1.0.0",
+  "author": "Your name",
+  "summary": "Downloads files from locker.example that ask for a password in the page.",
+  "type": "task",
+  "engine": {
+    "env": "js",
+    "entry": "engine.js",
+    "accepts": { "urls": ["*://locker.example/f/*"] },
+    "permissions": {
+      "network": ["locker.example", "*.locker.example"],
+      "web": { "navigate": ["locker.example"] }
+    }
+  }
+}

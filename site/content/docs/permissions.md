@@ -1,50 +1,82 @@
 ---
-title: 權限
-description: 每一個權限的意思、使用者看到什麼，以及怎麼寫才容易通過審查。
+title: 權限和防火牆
+nav: 權限和防火牆
+description: 每一個權限、網頁的權限、防火牆的規則。
 ---
-# 權限
+# 權限和防火牆
 
-每一區各寫各的 `permissions`。沒有寫的就不能做，用到時會丟錯誤。安裝前，使用者會看到全部的權限。
+`permissions`，每一區各寫各的，沒寫的就不能做。`network`、`firewall`、`sockets` 是整個插件共用，各區寫的合在一起。
 
-```json
-"permissions": {
-  "network": ["api.example.com", "*.cdn.example"],
-  "cookies": "managed",
-  "tasks": true,
-  "storage": true
-}
-```
+使用者安裝前會看到全部；更新要更多權限時，使用者同意才會更新。
 
-| 權限 | 值 | 可以做什麼 |
+| 權限 | 型別 | |
 |---|---|---|
-| `network` | 主機的清單 | 用 `fetch` 連到這些網站。`*.example.com` 包含 `example.com`；`*` 是全部。每次轉址都會再檢查 |
-| `transfers` | `true` | 引擎可以用委託傳輸。**可以抓任何網址，不受 `network` 限制**，畫面上會照實寫 |
-| `tasks` | `true` | 用 `indium.tasks` 建立和查看自己的任務。解析連結不需要 |
-| `storage` | `true` | 用 `indium.storage` 記住東西 |
-| `cookies` | `none`、`managed`、`read` | 用這個插件的登入，見[登入](login.md) |
-| `sockets` | `tcp`、`udp`、`listen` | 只有 [Linux 程式](linux.md)用 |
-| `web` | 物件 | 插件的瀏覽器，見下面 |
+| `network` | `string[]` | [`fetch`](fetch.md)、[子任務](subtasks.md)、[FFmpeg](media.md) 能連的主機。`*.example.com` 包含 `example.com`，`*` 是全部 |
+| `firewall` | [`FirewallRules`](#防火牆) | 要指定埠、IP 範圍，或擋掉一部分時 |
+| `sockets` | `string[]` | `tcp`、`udp`、`listen`。[Linux 程式](linux.md)的 socket。不寫是 `tcp` 和 `udp` |
+| `web` | [`WebPermissions`](#web) | 瀏覽器和網頁 |
+| `tasks` | `boolean` | [`indium.tasks`](tasks.md) |
+| `engines` | `string[]` | 能把任務交給哪些插件的 Task |
+| `storage` | `boolean` | [`indium.storage`](storage.md) |
+| `cookies` | `'none' \| 'managed' \| 'read'` | [登入](accounts.md)。`managed` 用得到但看不到內容；`read` 給移植來的擴充和腳本用 |
+
+`network` 列真的要連的主機，包括 [`onAdd`](engine.md#onadd) 回傳的、子任務抓的檔案。UI 用 [`tasks.create`](tasks.md#create) 交給其他引擎下載的不用寫。
 
 ## `web`
 
-| 欄位 | 說明 |
+| 欄位 | 型別 | |
+|---|---|---|
+| `navigate` | `string[]` | 能打開的網站，`*` 是全部 |
+| `downloads` | `{ page?, user? }` | 網頁自己觸發的、使用者長按選的下載怎麼處理 |
+| `linkMenu` | `(string \| object)[]` | 長按連結的選單：`"download"` 是「下載連結」；自己的寫 `{ "id": "save", "title": "收藏" }`，按了送 [`menu`](events.md#menu) 事件 |
+| `sniff` | `string[]` | 要找的媒體：`hls`、`dash`、`video`、`audio`，或 `all`。`mse` 是[錄製](browser.md#record) |
+| `script` | `'page'` | 腳本和網頁自己的程式在同一個環境。不寫是分開的 |
+
+`downloads` 的值：
+
+| 值 | |
 |---|---|
-| `navigate` | 可以打開哪些網站，格式和 `network` 一樣 |
-| `downloads` | `{ "page": "on", "user": "on" }`，見[網頁上的下載](browser.md#網頁上的下載) |
-| `linkMenu` | 長按選單的項目 |
-| `sniff` | 要找的媒體，見[找出影片和音訊](browser.md#找出影片和音訊) |
-| `script` | `page`：你的程式和網頁自己的 JS 在同一個環境跑。預設是分開的 |
+| `on` | 預設。附件和瀏覽器顯示不了的，打開新增下載視窗；取消就交回網頁 |
+| `event` | 每個回應都送 [`download`](events.md#download) 事件，由程式判斷 |
+| `off` | 不下載 |
 
-## 上架之後
+## 防火牆
 
-審查過的權限會寫進簽過章的插件目錄，App 以那份為準：
+`FirewallRules`。`network` 和 `sockets` 是它的簡寫，一起寫時先看 `firewall`。
 
-- 插件包裡就算寫得比較多，也拿不到。
-- 更新要更多權限時，會列出多了什麼，使用者同意才更新。
+```json
+"firewall": {
+  "names": [
+    { "hosts": ["ads.example.com"], "action": "drop" },
+    { "hosts": ["*.example.com"], "action": "allow" }
+  ],
+  "packets": [
+    { "transport": "udp", "endpoints": ["0.0.0.0/0:6881-6889", "[::/0]:6881-6889"], "action": "allow" }
+  ]
+}
+```
 
-## 寫得剛好
+| `names` | 型別 | |
+|---|---|---|
+| `hosts` | `string[]` | 網域 |
+| `action` | `'allow' \| 'drop'` | |
 
-- `network` 列出真的要連的主機，不要因為方便就寫 `*`。檔案本身放在哪個主機不用寫：檔案是 Indium 下載的。
-- 引擎不用連網就不要給 `network`。
-- 不需要登入就不要寫 `cookies`。
-- 說明裡寫清楚為什麼需要每一項，審查會快很多。
+| `packets` | 型別 | |
+|---|---|---|
+| `direction` | `'outbound' \| 'inbound'` | 預設 `outbound` |
+| `transport` | `'tcp' \| 'udp' \| 'any'` | 預設 `any` |
+| `endpoints` | `string[]` | `192.168.0.0/16`、`0.0.0.0/0:5353`、`[::/0]:5353`、`*:6881-6889`、`*` |
+| `action` | `'allow' \| 'drop'` | |
+
+判斷的順序：
+
+1. `names` 和 `packets` 各自由上往下，第一條符合的算數。
+2. 任一邊說 `drop` 就擋。
+3. 有一邊說 `allow` 就放行。
+4. 都沒說就擋。任務的防火牆看它的 `default`。
+
+用代理時，看的是代理的位址和目標的網域。
+
+### 三層
+
+App、插件、任務各有一份規則，每一層都放行才連得出去，使用者三層都能改。任務那一層由 Indium 執行，只有守護進程要[自己遵守](daemon.md#任務的防火牆)。

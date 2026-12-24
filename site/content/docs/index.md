@@ -1,69 +1,76 @@
 ---
-title: 寫一個 Indium 插件
-nav: 開始
-description: 從十幾行 JavaScript 開始，讓 Indium 看懂一個網站的連結。
+title: Indium 插件 API
+nav: 概觀
+description: 插件的組成、每個模組，和它們在哪裡可以用。
 ---
-# 寫一個 Indium 插件
+# Indium 插件 API
 
-插件是一個資料夾：一份 `plugin.json` 說明自己是誰、要什麼權限，加上你的程式。
-不管插件怎麼做，結果都一樣：使用者的「下載」分頁多了一個**任務**，也就是一個檔案或一個資料夾。
+插件是一個資料夾：[`plugin.json`](manifest.md)，加上它的程式。程式分四區，各寫各的，需要哪個寫哪個。
 
-## 插件能做的事
+| 區 | `plugin.json` | 用途 |
+|---|---|---|
+| UI | [`operation`](manifest.md#operation) | 畫面、瀏覽器，請使用者新增任務 |
+| Task | [`engine`](manifest.md#engine) | 解析連結和檔案、下載，每個任務一份 |
+| Setting | [`settings`](settings.md)、[`accounts`](accounts.md) | 設定、登入 |
+| UserScript | [`operation.scripts`](scripts.md) | 網頁裡的腳本 |
 
-| 想做的事 | 看哪一頁 |
-|---|---|
-| 看懂某個網站的連結，找出真正的檔案 | [解析連結](resolve.md) |
-| 做一個自己的操作畫面 | [操作畫面](ui.md) |
-| 讓使用者逛網站，順手下載 | [瀏覽器](browser.md) |
-| 用自己的方法下載，或下載後再處理 | [自己的引擎](engine.md) |
-| 需要登入的網站 | [登入](login.md) |
-| 一直開著、管理很多任務的服務 | [守護進程](daemon.md) |
-| 用 Go、Rust、C 寫 | [WASM](wasm.md)、[Linux 程式](linux.md) |
-| 用現成的 Gopeed 擴充或使用者腳本 | [Gopeed 和使用者腳本](compat.md) |
+任務都從新增下載視窗建立：
 
-一個插件可以同時做好幾件。
+1. 使用者貼連結、選檔案，或 UI 呼叫 [`tasks.create`](tasks.md#create)。
+2. Task 的 [`onAdd`](engine.md#onadd) 回答裡面有哪些檔案。
+3. 使用者勾選、確認，Task 的 [`onStart`](engine.md#onstart) 開始下載。沒有寫 `onStart` 時，由[內建的引擎](types.md#引擎)下載。
 
-## 第一個插件
-
-假設 `photos.example` 上有相簿，網址是 `https://photos.example/album/42`。這個插件把相簿變成一個資料夾任務。
-
-建立一個資料夾 `album`，放兩個檔案。
+## 範例
 
 {{file examples/album/plugin.json}}
 
-- `accepts` 說它認得哪些連結。使用者貼上符合的連結時，Indium 就會問這個插件。
-- `operation` 是**操作區**：和使用者有關的程式都在這裡。
-- `permissions` 是它能做的事。這個插件只能連到 `photos.example`，連別的網站會失敗。
-- `newTask` 是新增下載視窗裡多出來的選項。
+{{file examples/album/engine.js}}
 
-{{file examples/album/operation.js}}
+## 模組
 
-就這樣。檔案由 Indium 下載，在背景也會繼續，你不用處理進度、暫停或續傳。
+| 模組 | UI | Task | [守護進程](daemon.md) | 權限 |
+|---|---|---|---|---|
+| [`indium.operation`](operation.md) | ✓ | | ✓ | |
+| [`indium.tasks`](tasks.md) | ✓ | | ✓（JS） | `tasks` |
+| [`indium.browser`](browser.md) | ✓ | | | `web` |
+| [`indium.on`](events.md) | ✓ | `settings` | `settings`、`task` | |
+| [`indium.engine`](engine.md) | | ✓ | ✓ | |
+| [`indium.progress`、`files`、`state`、`save`、`setFileName`](report.md) | | ✓ | `task(id)` | |
+| [`indium.create`](subtasks.md) | | ✓ | `task(id)` | `network` |
+| [`indium.fs`](fs.md) | | ✓ | ✓ | |
+| [`indium.ffmpeg`、`ffprobe`](media.md) | | ✓ | `task(id)` | |
+| [`indium.web`](web.md) | ✓ | ✓ | ✓ | `web` |
+| [`indium.prompt`](prompt.md) | ✓ | ✓ | ✓ | `web`：只有 `web()` 要 |
+| [`indium.settings`](settings.md) | ✓ | ✓ | ✓ | |
+| [`indium.jar`](accounts.md) | ✓ | ✓ | ✓ | `cookies` |
+| [`indium.texts`、`language`、`languages`](locales.md) | ✓ | ✓ | ✓ | |
+| [`fetch`](fetch.md) | ✓ | ✓ | ✓ | `network` |
+| [`indium.storage`](storage.md) | ✓ | ✓ | ✓ | `storage` |
+| [`indium.daemon`、`indium.task`](daemon.md) | | | ✓ | |
 
-## 試試看
+`task(id)`：用 [`indium.task(id)`](daemon.md#task) 底下的同名函式。
 
-從資料夾安裝插件是**完整版**的功能，App Store 版不行。
+## 記法
 
-1. 把 `album` 資料夾放進 iPhone 的「檔案」App，或用 AirDrop 傳過去。
-2. 在 Indium 的「插件」分頁按「管理」，再按右上角的資料夾按鈕，選那個資料夾。
-   沒有這個按鈕的話，到「設定 → 更新源」打開「未簽名插件」。
-3. 在「下載」分頁按 +，貼上一個符合的連結，按「預覽」。
+- 簽名用 TypeScript 的寫法。型別的名稱只用在文件裡，程式裡沒有。
+- `?` 是可以不寫。
+- 沒有權限的函式丟出 `TypeError`。
 
-改了程式就再安裝一次，設定和儲存的資料會留著。
+## 安裝到 App
 
-`console.log` 和 `indium.log` 印的東西，以及沒接住的錯誤，都在插件設定頁最下面的「紀錄」。
+要用完整版，目前從[原始碼](https://github.com/HuJK/indium-download-manager)編譯，模擬器就能跑。
 
-> 還沒有現成的完整版可以下載。現在要從[原始碼](https://github.com/HuJK/indium-download-manager)自己編譯，模擬器就可以跑。
+1. 「設定 → 更新源」，打開「未簽名插件」。
+2. 把插件資料夾放進「檔案」App。
+3. 「插件 → 管理」，按右上角的資料夾按鈕，選那個資料夾。
 
-## 完整的範例
+改了就把 `version` 加大再裝一次，設定和資料會留著。版本沒變時，正在跑的程式和 `engine` 的宣告還是舊的。[紀錄](runtime.md#log)在插件設定頁的最下面。也可以在電腦上開[開發用的插件目錄](https://github.com/HuJK/indium-download-manager/tree/main/Samples/dev-server)，在 App 裡更新。
 
-上面的 `photos.example` 是假的網站。這些是真的能跑的插件，都在原始碼的 `Samples` 資料夾：
+## 完整的插件
 
-| 插件 | 示範什麼 |
+| 原始碼 | |
 |---|---|
-| `indium-plugin-web-media` | 瀏覽器、嗅探影片和音訊、工具列面板 |
-| `indium-plugin-ipfs` | 守護進程、共用資料、自己的介面、一直加檔案的任務 |
-| `indium-plugin-unpack` | 用 Go 寫的 WASM 引擎，下載後解壓縮 |
-| `indium-plugin-linux-fetch` | 用 Go 寫的 Linux 程式，多連線下載 |
-
-寫好之後，看[上架](publish.md)。
+| `App/BuiltinPlugins/web-media` | 瀏覽器：找影片、判斷下載、錄製 |
+| `Samples/indium-plugin-ipfs` | JS 守護進程 |
+| `Samples/indium-plugin-unpack` | Go 寫的 WASM Task |
+| `Samples/indium-plugin-linux-fetch` | Go 寫的 Linux 守護進程 |

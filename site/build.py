@@ -2,12 +2,13 @@
 """Usage: python3 -I site/build.py <out-dir>
 
 Builds the pages of indium-app.github.io: site/content (Markdown, or HTML for the pages with their own
-layout) in site/layout.html, plus the files in site/assets. Nothing but Python's own library is needed.
+layout) in its layout.html, plus the files in site/assets. Nothing but Python's own library is needed.
 
 A link to a page or heading that does not exist fails the build. The signed lists and lists.json are
 added afterwards by scripts/build-site.sh.
 """
 import html
+import json
 import re
 import shutil
 import sys
@@ -20,14 +21,9 @@ CONTENT = SITE / "content"
 # Guides kept at the top of the repository, by the names they link to each other with.
 GUIDES = {"CONTRIBUTING.md": "docs/publish", "README.md": "docs/directory", "STORE.md": "docs/directory"}
 
-# The developer documentation, in reading order.
-DOCS = [
-    ("開始", ["docs/index", "docs/manifest"]),
-    ("做一個插件", ["docs/resolve", "docs/ui", "docs/browser", "docs/engine", "docs/login"]),
-    ("進階", ["docs/daemon", "docs/wasm", "docs/linux", "docs/compat"]),
-    ("參考", ["docs/api", "docs/permissions"]),
-    ("上架", ["docs/publish", "docs/directory"]),
-]
+# The site's own words, and the developer documentation in reading order.
+SITE_TEXTS = json.loads((CONTENT / "site.json").read_text(encoding="utf-8"))
+DOCS = SITE_TEXTS["docs"]
 
 
 # ---- Markdown: the part of it these pages use ----
@@ -108,6 +104,25 @@ class Markdown:
         body = f'<pre><code class="language-{html.escape(language or "text")}">{html.escape(text, quote=False)}</code></pre>'
         return f"<figure>{name}{body}</figure>" if name else body
 
+    def summary(self, lines):
+        """`{{summary}}`: every name the page has as a heading of its own, with the first line about it."""
+        rows, i = "", 0
+        while i < len(lines):
+            if m := re.match(r"## +(`[^`]+`)\s*$", lines[i]):
+                i += 1
+                while i < len(lines) and not lines[i].strip():
+                    i += 1
+                if i < len(lines) and lines[i].startswith("```"):
+                    i = next(j for j in range(i + 1, len(lines)) if lines[j].startswith("```")) + 1
+                while i < len(lines) and not lines[i].strip():
+                    i += 1
+                about = lines[i].strip() if i < len(lines) and not re.match(r"#|\||`{3}|\{\{|- ", lines[i]) else ""
+                about = about or ("" if "(" in m[1] else SITE_TEXTS["type"])
+                rows += self.row(f"| [{m[1]}](#{slug(m[1].strip('`'))}) | {re.split('(?<=。)', about)[0].rstrip('。').replace('|', chr(92) + '|')} |", "td")
+            else:
+                i += 1
+        return f'<div class="table summary"><table><tbody>{rows}</tbody></table></div>'
+
     def blocks(self, lines, tight=False):
         out, i = [], 0
         item = re.compile(r"( *)([-*]|\d+\.) +(.*)")
@@ -116,9 +131,14 @@ class Markdown:
             if not line.strip():
                 i += 1
                 continue
-            if m := re.match(r"(```+)(\w*)\s*$", line):
+            if line.strip() == "{{summary}}":
+                out.append(self.summary(lines[i + 1:]))
+                i += 1
+            elif m := re.match(r"(```+)(\w*)\s*$", line):
                 end = next(j for j in range(i + 1, len(lines)) if lines[j].startswith(m[1]))
-                out.append(self.code("\n".join(lines[i + 1:end]) + "\n", m[2]))
+                code = self.code("\n".join(lines[i + 1:end]) + "\n", m[2])
+                # Right under the name of a function: its signature.
+                out.append(code.replace("<pre>", '<pre class="signature">', 1) if m[2] == "ts" and out and out[-1].startswith("<h") else code)
                 i = end + 1
             elif m := re.match(r"\{\{file ([^}]+)\}\}\s*$", line):
                 file = SITE / m[1].strip()
@@ -135,7 +155,8 @@ class Markdown:
                 while end < len(lines) and lines[end].lstrip().startswith("|"):
                     end += 1
                 body = "".join(self.row(r, "td") for r in lines[i + 2:end])
-                out.append(f'<div class="table"><table><thead>{self.row(line, "th")}</thead><tbody>{body}</tbody></table></div>')
+                head = f'<thead>{self.row(line, "th")}</thead>' if line.strip(" |") else ""  # "| | |": a table without one
+                out.append(f'<div class="table"><table>{head}<tbody>{body}</tbody></table></div>')
                 i = end
             elif line.startswith(">"):
                 end = i
@@ -182,13 +203,13 @@ def main(out):
     out.mkdir(parents=True, exist_ok=True)
     pages = {}
     for source in sorted(CONTENT.rglob("*")):
-        if source.suffix in (".md", ".html"):
+        if source.suffix in (".md", ".html") and source != CONTENT / "layout.html":
             page = Page(source, source.relative_to(CONTENT).with_suffix("").as_posix())
             pages[page.target] = page
     listed = [target for _, targets in DOCS for target in targets]
     missing = {t for t in pages if t.startswith("docs/")} ^ set(listed)
     if missing:
-        sys.exit(f"DOCS in build.py and site/content/docs differ: {', '.join(sorted(missing))}")
+        sys.exit(f"site/content/site.json and site/content/docs differ: {', '.join(sorted(missing))}")
 
     links, bodies = [], {}
 
@@ -222,7 +243,7 @@ def main(out):
                 links.append((page, href))
             page.anchors.update({a: 1 for a in re.findall(r'id="([^"]+)"', page.text)})
 
-    layout = (SITE / "layout.html").read_text(encoding="utf-8")
+    layout = (CONTENT / "layout.html").read_text(encoding="utf-8")
     for page in pages.values():
         title = page.meta.get("title") or next((t for level, _, t in page.headings if level == 1), None)
         if not title:
@@ -234,7 +255,7 @@ def main(out):
         elif page.is_markdown:
             body = f'<main class="text">{body}</main>'
         values = {
-            "title": html.escape(plain if page.target == "index" else f"{plain}・Indium"),
+            "title": html.escape(plain if page.target == "index" else SITE_TEXTS["title"].format(plain)),
             "description": html.escape(page.meta.get("description", ""), quote=True),
             "url": f"https://indium-app.github.io{page.url}",
             "head": page.meta.get("head", ""),
@@ -250,6 +271,7 @@ def main(out):
     shutil.copytree(SITE / "assets", out / "assets", dirs_exist_ok=True)
     for name in ("app.js", "cards.css"):  # the directory pages, shared with every other store
         shutil.copy(ROOT / "pages" / name, out / "assets" / name)
+    shutil.copytree(ROOT / "pages" / "locales", out / "assets" / "locales", dirs_exist_ok=True)
     (out / ".nojekyll").touch()
 
     urls = {p.url: p for p in pages.values()}
@@ -270,18 +292,19 @@ def main(out):
 
 def docs_page(page, pages, listed, body):
     def name(target):
-        return html.escape(re.sub(r"[`*]", "", pages[target].meta.get("nav") or pages[target].meta["title"]))
+        text = pages[target].meta.get("nav") or pages[target].meta["title"]
+        return re.sub(r"`([^`]+)`", r"<code>\1</code>", html.escape(text))
 
     nav = ""
     for group, targets in DOCS:
         rows = "".join(f'<li><a href="{pages[t].url}"{" aria-current=page" if t == page.target else ""}>{name(t)}</a></li>' for t in targets)
-        nav += f"<h2>{group}</h2><ul>{rows}</ul>"
+        nav += (f"<h2>{group}</h2>" if group else "") + f"<ul>{rows}</ul>"
     toc = "".join(f'<li><a href="#{a}">{html.escape(re.sub(r"[`*]", "", t))}</a></li>' for level, a, t in page.headings if level == 2)
-    toc = f'<aside class="toc"><h2>這一頁</h2><ul>{toc}</ul></aside>' if toc.count("<li>") > 1 else ""
+    toc = f'<aside class="toc"><h2>{SITE_TEXTS["onThisPage"]}</h2><ul>{toc}</ul></aside>' if toc.count("<li>") > 1 else ""
     at = listed.index(page.target)
-    before = f'<a href="{pages[listed[at - 1]].url}">← {name(listed[at - 1])}</a>' if at else "<span></span>"
-    after = f'<a href="{pages[listed[at + 1]].url}">{name(listed[at + 1])} →</a>' if at + 1 < len(listed) else ""
-    return (f'<div class="docs"><nav class="side" aria-label="文件"><details open><summary>文件目錄</summary>{nav}</details></nav>'
+    before = f'<a href="{pages[listed[at - 1]].url}">{SITE_TEXTS["previous"].format(name(listed[at - 1]))}</a>' if at else "<span></span>"
+    after = f'<a href="{pages[listed[at + 1]].url}">{SITE_TEXTS["next"].format(name(listed[at + 1]))}</a>' if at + 1 < len(listed) else ""
+    return (f'<div class="docs"><nav class="side" aria-label="{SITE_TEXTS["documentation"]}"><details open><summary>{SITE_TEXTS["contents"]}</summary>{nav}</details></nav>'
             f'<main class="text">{body}<p class="next">{before}{after}</p></main>{toc}</div>')
 
 

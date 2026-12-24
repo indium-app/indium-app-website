@@ -6,7 +6,7 @@ description: Indium 不收集任何資料。這一頁說明 App 什麼時候會�
 
 **Indium 不收集任何資料。** 沒有帳號，沒有分析或追蹤程式，沒有廣告。開發者沒有伺服器會收到你下載了什麼、開了哪些網站。
 
-最後更新：2026 年 12 月 22 日。
+最後更新：2026 年 12 月 24 日。
 
 ## App 會連到哪裡
 
@@ -17,7 +17,7 @@ description: Indium 不收集任何資料。這一頁說明 App 什麼時候會�
 | 打開「插件」分頁（幾小時一次）、新增或更新插件 | `indium-app.github.io` 和 GitHub。完整版可以在「設定 → 更新源」刪除或停用它們，也會連到你自己新增的更新源 | 只是下載公開的檔案，不帶任何識別資料 |
 | 第一次用到 Linux 環境的插件 | `dl-cdn.alpinelinux.org` | 只是下載 Alpine Linux 的映像檔 |
 | BitTorrent（只有完整版） | tracker、DHT 和其他下載者 | BitTorrent 本身的運作方式：你的 IP 位址會讓其他下載者看到 |
-| App Store 版的贊助 | Apple | 付款由 Apple 處理，我們看不到付款資料 |
+| App Store 版的解鎖 | Apple | 付款由 Apple 處理，我們看不到付款資料 |
 
 GitHub 這類服務會看到你的 IP 位址，它們怎麼處理，要看它們自己的隱私權政策。
 

@@ -1,17 +1,17 @@
 {
   "id": "pictures",
-  "name": "整頁圖片",
+  "name": "Page Pictures",
   "version": "1.0.0",
-  "author": "你的名字",
-  "summary": "逛網頁時，一次下載這一頁的圖片。",
+  "author": "Your name",
+  "summary": "Downloads all pictures of the page you are on at once.",
   "type": "task",
   "operation": {
     "env": "js",
     "entry": "operation.js",
     "browser": {
-      "title": "整頁圖片",
+      "title": "Page Pictures",
       "home": "https://photos.example/",
-      "toolbar": [ { "id": "grab", "icon": "photo.on.rectangle", "title": "下載這一頁的圖片" } ]
+      "toolbar": [ { "id": "grab", "icon": "photo.on.rectangle", "title": "Download This Page's Pictures" } ]
     },
     "scripts": [ { "matches": ["https://*.photos.example/*"], "file": "count.js", "runAt": "end" } ],
     "permissions": {

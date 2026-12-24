@@ -7,14 +7,14 @@ indium.operation.onRequest(async (req) => {
     case 'GET /api/links':
       return { links };
     case 'POST /api/links': {
-      const url = new URL(req.json().url).href; // 不是網址就丟錯誤，頁面收到 500
+      const url = new URL(req.json().url).href; // not an address: this throws, and the page gets a 500
       if (!links.includes(url)) save([...links, url]);
       return { links: load() };
     }
     case 'POST /api/download': {
-      if (!links.length) return { status: 400, body: { error: '還沒有書籤' } };
-      const task = await indium.tasks.create({ name: '書籤', folder: true, files: links });
-      return { created: task !== null }; // 使用者按取消時是 null
+      if (!links.length) return { status: 400, body: { error: 'There are no bookmarks yet' } };
+      const task = await indium.tasks.create({ name: 'Bookmarks', folder: true, files: links });
+      return { created: task !== null }; // null when the user cancelled
     }
     default:
       return { status: 404, body: { error: 'no such path' } };

@@ -3,12 +3,12 @@ indium.on('message', async (e) => {
 });
 
 indium.on('toolbar', async (e) => {
-  // 這個函式會送進網頁執行，結果要能轉成 JSON；外面的變數看不到。
+  // This function runs in the page: its result has to fit in JSON, and it can't see the variables out here.
   const urls = await e.tab.evaluate(() =>
     [...new Set([...document.images].map((image) => image.currentSrc))].filter((url) => url.startsWith('http')));
   if (!urls.length) return;
   await indium.tasks.create({
-    name: e.tab.title || '圖片',
+    name: e.tab.title || 'Pictures',
     folder: true,
     origin: e.tab.url,
     files: urls.map((url) => ({ request: { url, headers: { Referer: e.tab.url } } })),

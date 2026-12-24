@@ -1,0 +1,85 @@
+{
+  "title": "{0}・Indium",
+  "docs": [
+    [
+      "",
+      [
+        "docs/index"
+      ]
+    ],
+    [
+      "plugin.json",
+      [
+        "docs/manifest",
+        "docs/permissions"
+      ]
+    ],
+    [
+      "UI",
+      [
+        "docs/operation",
+        "docs/tasks",
+        "docs/browser",
+        "docs/events"
+      ]
+    ],
+    [
+      "Task",
+      [
+        "docs/engine",
+        "docs/report",
+        "docs/subtasks",
+        "docs/fs",
+        "docs/media",
+        "docs/web",
+        "docs/prompt"
+      ]
+    ],
+    [
+      "Setting",
+      [
+        "docs/settings",
+        "docs/accounts",
+        "docs/locales"
+      ]
+    ],
+    [
+      "UserScript",
+      [
+        "docs/scripts",
+        "docs/userscript"
+      ]
+    ],
+    [
+      "共用",
+      [
+        "docs/fetch",
+        "docs/storage",
+        "docs/runtime",
+        "docs/types"
+      ]
+    ],
+    [
+      "其他環境",
+      [
+        "docs/daemon",
+        "docs/wasm",
+        "docs/linux",
+        "docs/gopeed"
+      ]
+    ],
+    [
+      "上架",
+      [
+        "docs/publish",
+        "docs/directory"
+      ]
+    ]
+  ],
+  "onThisPage": "這一頁",
+  "type": "型別",
+  "documentation": "文件",
+  "contents": "文件目錄",
+  "previous": "← {0}",
+  "next": "{0} →"
+}

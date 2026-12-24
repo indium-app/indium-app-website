@@ -1,92 +1,165 @@
 ---
 title: plugin.json
-description: plugin.json 的每一個欄位：插件的種類、認得的連結、各區的程式、設定欄位。
+nav: 欄位
+description: plugin.json 的全部欄位。
 ---
-# plugin.json
+# `plugin.json`
 
-每個插件的最上層都有這個檔案。不認得的欄位會被忽略。
+放在插件資料夾的最上層。不認得的欄位會被忽略；型別不對的不能安裝。
 
-## 基本資料
-
-| 欄位 | 必填 | 說明 |
+| 欄位 | 型別 | |
 |---|---|---|
-| `id` | 是 | 1–64 個小寫英文、數字、`.`、`_`、`-`。上架後不能改 |
-| `name` | 是 | 顯示的名稱 |
-| `version` | 是 | 用點分隔的數字，例如 `1.2.0`。更新要比舊的大 |
-| `type` | | `task`（預設）、`daemon` 或 `script` |
-| `author`、`summary` | | 作者和一行說明 |
-| `description` | | 比較長的說明，顯示在插件目錄的網頁上 |
-| `homepage` | | https 網址 |
-| `icon` | | 插件資料夾裡的圖檔 |
-| `minAppVersion` | | 需要的最低 App 版本 |
+| `id` | `string` | 必填。1–64 個小寫英文、數字、`.`、`_`、`-`，開頭是英文或數字。上架後不能改 |
+| `name` | `string` | 必填 |
+| `version` | `string` | 必填。用點分隔的數字，例如 `1.2.0` |
+| `type` | `string` | [`task`（預設）、`daemon`、`script`](#type) |
+| `author`、`summary`、`description` | `string` | 作者、一行說明、插件目錄上的長說明 |
+| `homepage` | `string` | https 網址 |
+| `icon` | `string` | 插件裡的圖檔 |
+| `minAppVersion` | `string` | 需要的 App 版本，插件目錄會看 |
+| `operation` | [`Operation`](#operation) | UI |
+| `engine` | [`Engine`](#engine) | Task |
+| `runtime` | [`Runtime`](#runtime) | 守護進程 |
+| `settings`、`taskOptions`、`taskInfo` | [`Field[]`](settings.md#field) | [欄位](settings.md#位置) |
+| `accounts` | [`Account[]`](accounts.md#accounts) | 登入的網站 |
+| `language`、`defaultLanguage`、`locales` | | [多語言](locales.md) |
+| `compat` | `string` | 移植的插件：`gopeed@2`、`userscript@1` |
 
-## 三種插件
+## `type`
 
-| `type` | 程式放在哪裡 | 什麼時候跑 |
+| 值 | 用到的區 |
+|---|---|
+| `task` | `operation`、`engine`，可以只寫一個 |
+| `daemon` | `runtime` |
+| `script` | `operation.scripts`，[附加到別人的瀏覽器](scripts.md#附加腳本) |
+
+## `accepts`
+
+[`engine`](#engine) 和 [`runtime`](#runtime) 的欄位：使用者貼上哪些連結時，[問這個插件](engine.md#onadd)。
+
+| 欄位 | 型別 | |
 |---|---|---|
-| `task` | `operation`（操作區）和 `engine`（引擎區），兩個都可以省略 | 操作區在有人用到時才跑；引擎區每個任務一份，任務結束就結束 |
-| `daemon` | `runtime` | 整個插件一份，有事做時才跑。見[守護進程](daemon.md) |
-| `script` | `operation.scripts` | 跑在別的插件的瀏覽器裡。見[使用者腳本](compat.md#使用者腳本) |
+| `urls` | `string[]` | [網址的樣式](#網址的樣式) |
+| `extensions` | `string[]` | 路徑的副檔名，例如 `torrent` |
+| `schemes` | `string[]` | 自己的協定，例如 `ipfs` |
 
-大部分的插件是 `task`。分成兩區的原因：操作區碰得到使用者（畫面、登入），引擎區只管把檔案抓下來，兩邊的權限分開給。
-
-## `accepts`：認得哪些輸入
+好幾個插件都認得時，`urls` 先，再來 `extensions`，最後 `schemes`；一樣的內建的先，再照來源和資料夾的名稱。
 
 ```json
-"accepts": {
-  "urls": ["*://photos.example/album/*", "*://*.photos.example/set/*"],
-  "extensions": ["torrent"],
-  "schemes": ["ipfs"]
+"engine": {
+  "accepts": {
+    "urls": ["*://photos.example/album/*"],
+    "extensions": ["torrent"],
+    "schemes": ["ipfs"]
+  }
 }
 ```
 
-- `urls`：`<scheme>://<主機><路徑>`。scheme 的 `*` 是 http 和 https；主機的 `*.photos.example` 包含 `photos.example` 自己；
-  路徑的 `*` 是任何文字。**只比路徑，不看 `?` 後面**，所以 `/watch/*` 也認得 `/watch?v=1`。
-- `extensions`：路徑的副檔名，不含點。
-- `schemes`：自己的協定。
+### 網址的樣式
 
-有好幾個插件都認得時，先問 `urls` 符合的，再問 `extensions`，最後 `schemes`。前一個沒有結果就問下一個。
+`<scheme>://<主機><路徑>`
 
-## 一區的欄位
+- scheme 的 `*` 是 http 和 https。
+- `*.photos.example` 包含 `photos.example`，`*` 是全部的主機。
+- 路徑的 `*` 是任何文字。只比路徑，不比 `?` 後面。
 
-`operation`、`engine`、`runtime` 用同樣的格式：
+## `operation`
 
-| 欄位 | 用在 | 說明 |
+UI。
+
+| 欄位 | 型別 | |
 |---|---|---|
-| `env` | 全部 | `js`（預設）、`wasm`、`linux`；操作區只有網頁、沒有程式時寫 `web` |
-| `entry` | 全部 | 程式的檔名 |
-| `permissions` | 全部 | 這一區能做的事，見[權限](permissions.md) |
-| `pages` | 操作區、守護進程 | 自己的畫面，見[操作畫面](ui.md) |
-| `browser`、`scripts` | 操作區 | 瀏覽器和放進網頁的程式，見[瀏覽器](browser.md) |
-| `accepts` | 引擎區 | 除了自己的插件交來的，還能下載哪些請求 |
-| `image`、`overlay`、`init`、`args`、`port`、`ui` | 守護進程 | Linux 程式用的，見 [Linux 程式](linux.md) |
+| `env` | `'js' \| 'web'` | `web` 是沒有程式。預設 `js` |
+| `entry` | `string` | 程式的檔名 |
+| `permissions` | [`Permissions`](permissions.md) | |
+| `pages` | [`Page[]`](#page) | 畫面，第一個是主畫面 |
+| `browser` | [`Browser`](#browser) | 瀏覽器 |
+| `scripts` | [`PageScript[]`](scripts.md#pagescript) | 網頁腳本 |
 
-## 要使用者填的欄位
+### `Page`
 
-同樣的格式，放在不同的地方就出現在不同的畫面：
-
-| 欄位 | 出現在 | 程式從哪裡讀 |
+| 欄位 | 型別 | |
 |---|---|---|
-| `settings` | 插件的設定頁 | `indium.settings.名稱` |
-| `newTask` | 新增下載視窗（使用者選了這個插件時） | `onResolve` 的第二個參數 |
-| `taskOptions` | 這個引擎的任務詳細頁 | `start.descriptor.options` 和 `onUpdate` |
-| `taskInfo` | 任務詳細頁，只能看 | 引擎用 `indium.progress({ info })` 填 |
+| `id`、`title` | `string` | |
+| `entry` | `string` | 插件裡的 HTML。用 [`/api/…`](operation.md#onrequest) 找程式 |
+| `url` | `string` | 一個網站，代替 `entry`。沒有網址列和分頁。只有 `operation` 可以用，不能和 `browser` 一起寫 |
+
+`url` 的畫面，下載、腳本、[事件](events.md)都和瀏覽器一樣。連到 `web.navigate` 以外的網站時，問使用者要不要用系統的瀏覽器打開。
 
 ```json
-"settings": [
-  { "name": "quality", "title": "畫質", "type": "select", "value": "1080",
-    "options": [ { "label": "1080p", "value": "1080" }, { "label": "720p", "value": "720" } ] },
-  { "name": "token", "title": "API 金鑰", "type": "secret", "required": true,
-    "description": "在網站的帳號頁面產生" }
-]
+"operation": {
+  "env": "web",
+  "pages": [ { "id": "main", "title": "相簿", "url": "https://photos.example/" } ],
+  "permissions": { "web": { "navigate": ["*.photos.example"] } }
+}
 ```
 
-| `type` | 畫面 |
-|---|---|
-| `string` | 文字；有 `options` 時是選單 |
-| `number`、`boolean`、`select` | 數字、開關、選單 |
-| `secret` | 密碼欄，值存在系統的鑰匙圈 |
-| `account` | 「登入」一列，`account` 寫帳號的 id，見[登入](login.md) |
-| `action` | 按鈕，按了送 `true` 給引擎的 `onUpdate` |
+### `Browser`
 
-`value` 是預設值。`required` 的欄位沒填，插件會標「需要設定」。`advanced: true` 的欄位收在「顯示詳細資料」裡。
+| 欄位 | 型別 | |
+|---|---|---|
+| `title` | `string` | |
+| `home` | `string` | 新分頁打開的網頁 |
+| `toolbar` | `object[]` | 按鈕：`id`、`icon`（SF Symbols 的名稱）、`title`、`panel`（插件裡的 HTML，從下面打開）。沒有 `panel` 就送 [`toolbar`](events.md#toolbar) 事件 |
+| `attach` | `object` | 開放別人的[附加腳本](scripts.md#附加腳本) |
+
+## `engine`
+
+Task。
+
+| 欄位 | 型別 | |
+|---|---|---|
+| `env` | `'js' \| 'wasm'` | 預設 `js` |
+| `entry` | `string` | 程式的檔名 |
+| `permissions` | [`Permissions`](permissions.md) | |
+| `accepts` | [`Accepts`](#accepts) | 認得的連結。不寫就只收自己的 UI 交來的，和使用者在新增下載視窗選的 |
+| `parameters` | [`Parameter[]`](#parameters) | 一個任務要收什麼 |
+| `newTask` | [`Field[]`](settings.md#field) | 新增下載視窗的[欄位](settings.md#位置) |
+
+### `parameters`
+
+一個任務收一個或幾個網址，**或**一個檔案，**或**一個分頁。
+
+| 值 | |
+|---|---|
+| `"url"` | 一個網址 |
+| `"url[]"` | 可以有好幾個網址。使用者一次貼好幾行時，能合併成一個任務 |
+| `"method"`、`"headers"`、`"cookie"`、`"body"` | 請求的其他部分 |
+| `"proxy"`、`"fingerprint"`、`"skipVerify"` | 沒列時，填了這些的請求不會交給這個插件 |
+| `{ "file": string[] }` | [使用者選的檔案](types.md#pickedfile)，寫副檔名，不含點 |
+| `"webview"` | 瀏覽器[交來的分頁](types.md#分頁) |
+| `"firewall"` | [任務的防火牆](daemon.md#任務的防火牆)。守護進程一定要有 |
+
+- 不寫是 `["url", "method", "headers", "cookie", "body"]`。
+- 沒列的不會出現在新增下載視窗，也不會交給程式。
+- 只寫 `file` 或 `webview` 時不收網址。
+- 寫了別的名稱不能安裝。
+
+```json
+"engine": {
+  "entry": "engine.js",
+  "parameters": ["url[]", "headers", "cookie", { "file": ["linklist"] }]
+}
+```
+
+## `runtime`
+
+[守護進程](daemon.md)。
+
+| 欄位 | 型別 | |
+|---|---|---|
+| `env` | `'js' \| 'linux'` | 預設 `js` |
+| `entry` | `string` | 程式的檔名 |
+| `permissions` | [`Permissions`](permissions.md) | |
+| `accepts`、`parameters`、`newTask` | | 和 [`engine`](#engine) 的一樣。`parameters` 一定要有 `firewall` |
+| `pages` | [`Page[]`](#page) | 畫面 |
+
+[`linux`](linux.md) 的欄位：
+
+| 欄位 | 型別 | |
+|---|---|---|
+| `image` | `string` | 目前只有 `alpine:3.22.8`，第一次用到時下載 |
+| `overlay` | `string` | 插件裡的 zip，蓋在映像上面。程式放在這裡，要有執行權限 |
+| `init`、`args` | `string`、`string[]` | 要跑的程式和參數 |
+| `port` | `number` | 程式[聽的埠](linux.md#連線) |
+| `ui` | `object` | `serve: "runtime"`：畫面也由程式回答；`start` 是第一頁 |

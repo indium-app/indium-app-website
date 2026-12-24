@@ -1,108 +1,141 @@
 ---
-title: 瀏覽器
-description: 給插件一個瀏覽器：分頁、工具列按鈕、放進網頁的程式、接手下載、嗅探影片。
+title: indium.browser
+nav: `indium.browser`
+description: 插件的瀏覽器：分頁、工具列、錄製。
 ---
-# 瀏覽器
+# `indium.browser`
 
-宣告 `operation.browser`，插件就有一個由 Indium 畫的瀏覽器：網址列、分頁、下載數都是現成的，你只要加自己的部分。
+| | |
+|---|---|
+| 可用 | UI |
+| 宣告 | [`operation.browser`](manifest.md#browser)，或[網址的畫面](manifest.md#page) |
+| 權限 | [`web`](permissions.md#web) |
+
+網址列、分頁、下載數由 Indium 做。分頁的動靜見[事件](events.md)。
+
+{{summary}}
+
+## `tabs()`
+
+```ts
+indium.browser.tabs(): Promise<Tab[]>
+```
+
+全部的分頁，包括已經交給任務的。
+
+## `open()`
+
+```ts
+indium.browser.open(options?: { url?: string; active?: boolean }): Promise<Tab>
+```
+
+開新分頁。
+
+| 屬性 | 型別 | 預設 | |
+|---|---|---|---|
+| `url` | `string` | `browser.home` | http 或 https |
+| `active` | `boolean` | `true` | 切換到它 |
+
+畫面是一個網站的插件沒有分頁可以開，丟出 `MessageError`。
+
+## `present()`
+
+```ts
+indium.browser.present(): Promise<void>
+```
+
+關掉面板，讓瀏覽器回到前面。插件的畫面要開著。
+
+## `setBadge()`
+
+```ts
+indium.browser.setBadge(button: string, text?: string | number): Promise<void>
+```
+
+設定工具列按鈕上的標記，最多 4 個字。空的就拿掉。
+
+## `openPanel()`
+
+```ts
+indium.browser.openPanel(button: string): Promise<void>
+```
+
+打開按鈕的面板。瀏覽器要在畫面上。
+
+## `closePanel()`
+
+```ts
+indium.browser.closePanel(): Promise<void>
+```
+
+關掉面板。
+
+## `record()`
+
+```ts
+indium.browser.record(kind: 'mse', on?: boolean): Promise<boolean>
+```
+
+開關 MSE 錄製，回傳現在的狀態。不寫 `on` 只回傳狀態。
+
+打開後，網頁要用 MSE 播放時送 [`mediaSource`](events.md#mediasource) 事件。要宣告 `web.sniff` 的 `mse`。目前的網頁會重新載入。只支援 MP4 分段，不支援 DRM。
+
+## `backgroundRoute()`
+
+```ts
+indium.browser.backgroundRoute(options?: { timeout?: number } | false): Promise<boolean>
+```
+
+下一次換頁由 Indium 在背景抓，給一定會變成下載的連結用。
+
+`timeout` 是有效的秒數，5 到 600，預設 60。`false` 取消。要宣告 `web.downloads` 或 `web.sniff`，沒有就丟出 `MessageError`。
+
+## `Tab`
+
+分頁。屬性是拿到它時的狀態，[`state()`](#tab) 給最新的。
+
+| 屬性 | 型別 | |
+|---|---|---|
+| `id`、`title` | `string` | |
+| `url` | `string \| null` | |
+| `loading`、`active` | `boolean` | |
+| `progress` | `number` | 載入進度，0 到 1 |
+| `discarded` | `boolean` | 網頁還沒載入（App 重開後還原的分頁）。`activate()` 或 `navigate()` 之後才能 `evaluate` |
+| `task` | `boolean` | 已經[交給任務](types.md#分頁) |
+
+| 函式 | 回傳 | |
+|---|---|---|
+| `navigate(url: string)` | `Promise<void>` | |
+| `back()`、`forward()`、`reload()`、`stop()` | `Promise<void>` | |
+| `activate()`、`close()` | `Promise<void>` | 切換、關掉。交給任務的分頁不行 |
+| `state()` | `Promise<Tab>` | |
+| `requests()` | `Promise<FoundMedia[]>` | 這一頁[找到的媒體](#foundmedia)，舊的在前。換頁後重新算 |
+| `evaluate(script, arg?)` | `Promise<any>` | 在網頁裡執行 |
+
+分頁關掉後，丟出 `MessageError`。
+
+**`evaluate`** 的 `script` 是函式，或一段函式的內容（用 `arg` 拿參數）。函式會轉成文字送進網頁，看不到外面的變數。`arg` 和結果都要能轉成 JSON。它看得到網頁的內容，看不到網頁自己的變數；要看得到，宣告 [`web.script: "page"`](permissions.md#web)。
+
+```js
+const title = await tab.evaluate(() => document.title);
+await tab.evaluate((selector) => document.querySelector(selector).click(), '#next');
+```
+
+## `FoundMedia`
+
+`web.sniff` 找到的影片或聲音。
+
+| 屬性 | 型別 | |
+|---|---|---|
+| `ref` | `string` | [代號](types.md#代號)。分頁關掉前都能用 |
+| `media` | `'hls' \| 'dash' \| 'video' \| 'audio'` | |
+| `url` | `string` | |
+| `response` | `{ type?: string; size?: number }` | |
+
+## 範例
 
 {{file examples/pictures/plugin.json}}
 
 {{file examples/pictures/count.js}}
 
 {{file examples/pictures/operation.js}}
-
-## `browser` 的欄位
-
-| 欄位 | 說明 |
-|---|---|
-| `title` | 瀏覽器的名稱 |
-| `home` | 新分頁的第一頁 |
-| `toolbar` | 工具列的按鈕：`id`、`icon`（SF Symbols 的名稱）、`title`、`panel` |
-| `attach` | 開放別人的附加腳本：`{ "auto": …, "manual": … }`，值是 `"*"` 或插件 id 的清單。沒寫就不開放 |
-
-按鈕有 `panel`（插件裡的 HTML 檔）時，按了從下面打開那一頁，用法和[自己的網頁](ui.md)相同；沒有就送 `toolbar` 事件。
-
-只能到 `permissions.web.navigate` 列的網站。
-
-## 網頁上的下載
-
-網頁觸發的下載，和使用者長按選的「下載連結」，都由 Indium 接手，cookie 和 Referer 會一起帶上。怎麼處理寫在 `permissions.web.downloads`：
-
-| 值 | 行為 |
-|---|---|
-| `on`（預設） | 打開新增下載視窗。使用者取消，內容就照常交給網頁 |
-| `event` | 先送 `download` 事件給操作邏輯 |
-| `off` | 不下載 |
-
-`page` 是網頁自己觸發的，`user` 是使用者長按選的，可以分開設。`linkMenu: ["download"]` 才會有「下載連結」；
-自己的項目寫成 `{ "id": "save", "title": "加到清單" }`，按了送 `menu` 事件。
-
-```js
-indium.on('download', async (e) => {
-  if (e.response.type === 'application/pdf') return false; // 不是下載，讓網頁自己顯示
-  // 其他：照常問使用者。也可以自己建立任務：
-  // await indium.tasks.create({ files: [{ ref: e.ref, name: '新名字.zip' }] });
-});
-```
-
-`ref` 是這個請求的代號。插件看不到裡面的 cookie，交給 `tasks.create` 時由 Indium 換回原本的請求。要在 10 秒內回答。
-
-## 放進網頁的程式
-
-`scripts` 列出的程式會放進符合的網頁：
-
-| 欄位 | 說明 |
-|---|---|
-| `matches` | 哪些網頁，格式和 `accepts.urls` 一樣；路徑裡有 `?` 時會連 `?` 後面一起比 |
-| `file` | 插件裡的 JS 檔 |
-| `runAt` | `start`（預設，網頁自己的程式之前）或 `end`（內容載入後） |
-| `frames` | `main`（預設）或 `all`（包括 iframe） |
-| `includes`、`excludes`、`excludeMatches` | 更細的條件：萬用字元或 `/正規表示式/` |
-| `requires` | 先跑的檔案，在同一個範圍 |
-
-- 它碰得到網頁的內容，但和網頁自己的 JS 分開，看不到對方的變數。要在同一個環境，權限寫 `web.script: "page"`。
-- 用 `host.post(資料)` 把資料交給操作邏輯，操作邏輯收到 `message` 事件。資料要能轉成 JSON，最多 1 MB。
-- 使用者看得到網頁的登入內容，你的程式也看得到。只拿需要的。
-
-## 找出影片和音訊
-
-`permissions.web.sniff` 列出想找的：`hls`、`dash`、`video`、`audio`，或 `all`。網頁載入這些東西時，操作邏輯收到 `sniff` 事件：
-
-```js
-indium.on('sniff', async (e) => {
-  indium.log(e.media, e.url);      // 'hls' https://…/index.m3u8
-  await indium.browser.setBadge('media', '1');
-});
-
-// 使用者按了以後，用代號建立任務
-const [found] = await tab.requests();
-await indium.tasks.create({ files: [{ ref: found.ref }] });
-```
-
-`tab.requests()` 列出這個分頁找到的，代號到分頁關掉前都能用。
-
-## 操作瀏覽器
-
-`indium.browser` 和分頁物件的方法在 [JavaScript API](api.md#瀏覽器)，所有事件也在那裡。
-
-`tab.evaluate(函式, 參數)` 在網頁裡執行一段程式並拿回結果。函式是轉成文字送過去的，所以看不到外面的變數，要用就從參數傳。
-
-## 只有一個網站
-
-只想包裝一個網站，不需要網址列和分頁時，把主畫面寫成網址：
-
-```json
-"operation": {
-  "env": "web",
-  "pages": [ { "id": "main", "title": "相簿", "url": "https://photos.example/" } ],
-  "permissions": { "web": { "navigate": ["*.photos.example"], "downloads": { "page": "on" } } }
-}
-```
-
-其他功能（`scripts`、下載、嗅探、事件）都一樣，只有這些不同：
-
-- 不能同時寫 `browser`，也不能用 `indium.browser.open()`。
-- 網站開的彈出視窗會蓋在原本的頁面上，關掉就回來。
-- 連到 `navigate` 以外的網站時，會問使用者要不要用系統的瀏覽器打開。
-- 不能讓別人的附加腳本進來。

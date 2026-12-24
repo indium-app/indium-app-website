@@ -1,15 +1,16 @@
 {
   "id": "inbox",
-  "name": "收件匣",
+  "name": "Inbox",
   "version": "1.0.0",
-  "author": "你的名字",
-  "summary": "丟進來的連結都放進同一個資料夾任務，只要同意一次。",
+  "author": "Your name",
+  "summary": "Puts every link you drop in into one folder task; you agree only once.",
   "type": "daemon",
-  "accepts": { "schemes": ["inbox"] },
   "runtime": {
     "env": "js",
     "entry": "daemon.js",
-    "pages": [ { "id": "main", "title": "收件匣", "entry": "ui/index.html" } ],
-    "permissions": { "tasks": true, "transfers": true, "storage": true }
+    "accepts": { "schemes": ["inbox"] },
+    "pages": [ { "id": "main", "title": "Inbox", "entry": "ui/index.html" } ],
+    "parameters": ["firewall"],
+    "permissions": { "network": ["*"], "tasks": true, "storage": true }
   }
 }

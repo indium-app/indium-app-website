@@ -1,61 +1,206 @@
 ---
-title: 自己的引擎
-description: 檔案要分段抓、解密、合併或解壓縮時，寫一個自己的下載引擎。
+title: indium.engine
+nav: `indium.engine`
+description: 要不要收一個網址、裡面有哪些檔案，和任務收到的消息。
 ---
-# 自己的引擎
+# `indium.engine`
 
-大部分插件不需要引擎：[解析連結](resolve.md)回傳網址，Indium 自己會下載。
-檔案要分段抓、抓完要解密、合併或解壓縮，才需要自己的引擎。
+| | |
+|---|---|
+| 可用 | Task、守護進程（除了 `onAdd`，每個事件多一個 `task`，是任務的 id） |
+| 宣告 | [`engine`](manifest.md#engine) 或 [`runtime`](manifest.md#runtime) |
+
+每個函式註冊一個處理函式。
+
+- 處理函式丟出錯誤，任務就失敗；[`MessageError`](runtime.md#messageerror) 照原文顯示。`onPage`、`onStop` 的錯誤只寫進紀錄。
+- 前一個結束才呼叫下一個，`onPage` 除外。不要在 `onStart` 裡等子任務完成。
+- 一個處理函式最久 60 秒，等使用者和 FFmpeg 的時間不算。`onAdd` 沒有限制。
+
+{{summary}}
+
+## 生命週期
+
+`onAdd` 在任務建立之前，用另一個執行環境，回答完就結束。
+
+每個任務一個執行環境，任務結束時消失。**中間隨時可能被結束，之後再啟動**，例如 App 進背景。
+
+1. 啟動，執行 `entry`，呼叫 `onStart`。
+2. 有消息時呼叫其他的處理函式。
+3. 回報 `completed`、`failed` 或 `needsLogin`，或使用者暫停、刪除時結束。
+
+用 [`indium.save()`](report.md#save) 隨時留下進度。大檔案用[子任務](subtasks.md)抓：App 在背景時子任務會繼續，回到前景再啟動程式。啟動時已經完成的子任務只出現在 `start.children`，不會再送 `onChild`。
+
+## `onAdd()`
+
+```ts
+indium.engine.onAdd(fn: (request: AddRequest, options: object) => Answer): void
+```
+
+回答要不要收一個網址或檔案，裡面有哪些檔案。使用者貼上[認得](manifest.md#accepts)的連結、選了[認得](manifest.md#parameters)的檔案，或在新增下載視窗選了這個插件時呼叫，一次一行。
+
+**參數**
+
+| 名稱 | 型別 | |
+|---|---|---|
+| `request` | [`AddRequest`](#addrequest) | 網址或檔案 |
+| `options` | `object` | [`newTask`](settings.md#位置) 欄位的值 |
+
+**回傳** `Answer`
+
+| 值 | 結果 |
+|---|---|
+| `null` | 不收，問下一個認得的插件 |
+| `true` | 照原樣收，下載的就是 `request`。沒有註冊 `onAdd` 也一樣 |
+| `{ name?, files }` | `files` 是[檔案](types.md#filespec)的清單，使用者可以勾選。只有一個檔案，又沒有 `name` 和 `path` 時，就是那個檔案；其他的做成叫 `name` 的資料夾 |
+| [`indium.needsLogin()`](accounts.md#needslogin) | 打開登入視窗，登入後再問一次 |
+| [`indium.needsSettings()`](accounts.md#needssettings) | 打開插件的設定頁 |
+
+**錯誤**
+
+| 丟出 | 結果 |
+|---|---|
+| [`MessageError`](runtime.md#messageerror) | 照原文顯示，不問別的插件 |
+| 其他 | 問下一個一樣精確的插件，都失敗時顯示第一個錯誤 |
+
+**備註**
+
+- 可以連線、[開網頁](web.md)、[問使用者](prompt.md)。任務還不存在，不能用 [`indium.fs`](fs.md)、[回報](report.md)、[`indium.create`](subtasks.md)。
+- 使用者關掉視窗時，程式就結束。
+- 檔案沒寫 `request` 時，就是傳進來的那個。
+- `onStart` 要用的資料寫在檔案的 `request` 和 `labels`，在 [`descriptor.requests`](types.md#taskdescriptor) 原樣拿到。
+- 使用者填的代理、指紋、不檢查憑證，自動用在 `fetch` 和回傳的檔案。
+
+**範例**
+
+```js
+indium.engine.onAdd(async (request, options) => {
+  const album = await (await fetch(request.url + '.json')).json();
+  return {
+    name: album.title,
+    files: album.photos.map((photo) => ({ name: photo.name, request: { url: photo[options.size ?? 'large'], headers: { Referer: request.url } } })),
+  };
+});
+```
+
+## `onStart()`
+
+```ts
+indium.engine.onStart(fn: (start: StartEvent) => void): void
+```
+
+任務開始、繼續，或程式重新啟動。沒有註冊時，Indium 把使用者選的檔案各開一個[子任務](subtasks.md)，加總進度和結果。
+
+**參數** `StartEvent`
+
+| 屬性 | 型別 | |
+|---|---|---|
+| `task` | `string` | 任務的 id |
+| `descriptor` | [`TaskDescriptor`](types.md#taskdescriptor) | 要下載什麼 |
+| `files` | `{ name, path, size }[]` | 每個檔案的位置。使用者可能改過檔名，以這裡為準 |
+| `kind` | `'file' \| 'folder' \| 'unknown'` | [結果的樣子](report.md#files) |
+| `name` | `string \| null` | 使用者取的名字 |
+| `saved` | `any` | 上次 `indium.save()` 存的，沒有是 `null` |
+| `children` | [`Subtask[]`](subtasks.md#subtask) | 已經有的子任務 |
+| `pages` | [`Page[]`](web.md#page) | 已經有的網頁 |
+| `priority` | [`WantedFile[]`](#wantedfile) | 已經在播的檔案 |
+| `file` | [`PickedFile`](types.md#pickedfile)` \| null` | 使用者選的檔案 |
+| `choose` | `boolean` | 使用者沒等到清單就建立了任務，要自己選。拿到清單後呼叫 [`indium.prompt.files()`](prompt.md#files) |
+
+**範例**
+
+```js
+indium.engine.onStart(async ({ descriptor, files, children }) => {
+  const [child] = children;
+  if (!child) await indium.create({ files: [{ name: files[0].name, request: descriptor.requests[0] }] });
+  if (child?.state === 'completed') await finish(child);
+  if (child?.state === 'failed') indium.state({ failed: child.error });
+});
+```
+
+## `onUpdate()`
+
+```ts
+indium.engine.onUpdate(fn: (update: { options: object } | { descriptor: TaskDescriptor }) => void): void
+```
+
+使用者改了 [`taskOptions`](settings.md#位置)，或任務的內容換了。沒在跑的任務不會收到，下次在 `start.descriptor` 裡。
+
+## `onChild()`
+
+```ts
+indium.engine.onChild(fn: (event: { type: string; child: Subtask }) => void): void
+```
+
+[子任務](subtasks.md)有消息。
+
+| `type` | |
+|---|---|
+| `progress` | 進度 |
+| `finished` | 完成，檔案已經在任務資料夾 |
+| `failed` | 失敗，原因在 `child.error` |
+| `state` | 其他的狀態改變，例如[要登入](subtasks.md#登入過期) |
+
+## `onPage()`
+
+```ts
+indium.engine.onPage(fn: (event: PageEvent) => void): void
+```
+
+任務的[網頁](web.md)有消息，見 [`PageEvent`](web.md#pageevent)。
+
+## `onPriority()`
+
+```ts
+indium.engine.onPriority(fn: (event: { files: WantedFile[] }) => void): void
+```
+
+有人在播任務裡的檔案，說明先後順序。
+
+- 只影響先後，不影響結果。先抓這裡列的，再回來補其他的；還有缺就不能說完成。
+- 每次都是全部。這次沒列的就不急了，空的表示沒有人在播。
+- 沒有註冊時，檔案照原本的順序下載。
+- 子任務抓的檔案，位置和檔名跟任務的一樣時，由 Indium 處理。
+
+## `onStop()`
+
+```ts
+indium.engine.onStop(fn: (stop: { reason: 'pause' | 'background' | 'cancel' }) => void): void
+```
+
+要停了。有 5 秒收尾，進背景時 2 秒。
+
+這時回報已經沒有作用，包括 `indium.save()`。進背景時子任務還在抓的，不會收到。
+
+## `AddRequest`
+
+網址或檔案，一次一種。
+
+| 屬性 | 型別 | |
+|---|---|---|
+| `url` | `string` | |
+| `method`、`headers`、`body`、`proxy`、`fingerprint`、`skipVerify` | | 和 [`RequestSpec`](types.md#requestspec) 一樣。只有 [`parameters`](manifest.md#parameters) 列的 |
+| `file` | [`PickedFile`](types.md#pickedfile) | 使用者選的檔案，代替 `url` 和其他的 |
+| `name` | `string?` | 網頁或插件給的檔名；檔案的名稱 |
+| `size` | `number?` | 位元組 |
+
+## `WantedFile`
+
+| 屬性 | 型別 | |
+|---|---|---|
+| `path` | `string` | |
+| `rank` | `number` | `1` 正在播，`2` 接著要播 |
+| `ranges` | `[number, number][]` | 接下來要用的位元組，不含結束，急的在前。可能包括已經有的，也可能超過結尾 |
+| `times` | `[number, number][]` | 同一件事，單位是秒，照影片自己的時間。不知道多大的檔案看這個 |
+
+```js
+[{ path: 'a.mp4', rank: 1, ranges: [[3000000, 7194304]], times: [] },
+ { path: 'b.mp4', rank: 2, ranges: [[0, 4194304]], times: [] }]
+```
+
+## 範例
+
+下載被切成好幾段的檔案，再接起來。
 
 {{file examples/parts/plugin.json}}
 
-{{file examples/parts/operation.js}}
-
 {{file examples/parts/engine.js}}
-
-## 引擎怎麼活
-
-每個任務有自己的一份引擎，任務開始時啟動，結束時消失。**引擎隨時可能被結束，之後再重新啟動**，例如 App 進背景的時候。
-
-所以不要自己用 `fetch` 抓大檔案，用**委託傳輸** `indium.transfer()`：請 Indium 把一個網址抓成任務資料夾裡的一個檔案。
-App 在背景時，傳輸會繼續，引擎先結束；傳輸完成後引擎重新啟動，`onStart` 的 `transfers` 告訴你哪些已經抓好。
-
-上面的範例就是照這個寫的：`onStart` 先看哪些段已經有了，只抓缺的。
-
-## 事件
-
-| 事件 | 參數 |
-|---|---|
-| `onStart` | `descriptor`（要下載什麼）、`files`、`transfers`、`saved`、`options` |
-| `onTransfer` | `type` 是 `progress`、`finished` 或 `failed`；`id`、`file`，加上 `received`、`expected` 或 `message` |
-| `onUpdate` | 使用者改了選項（`options`），或任務的內容換了（`descriptor`） |
-| `onStop` | `reason`：`pause`、`background` 或 `cancel`。有 5 秒可以收尾 |
-
-`onStart` 的內容：
-
-- `descriptor.requests`：請求的清單；`descriptor.name`：建議的名稱；`descriptor.options`：解析時給的 `options` 加上使用者改的。
-- `files`：每個檔案該放在哪裡（`name`、`path`）。使用者可能改過檔名，**以這裡為準**。
-- `transfers`：這個任務所有的委託傳輸：`id`、`file`、`phase`（`running`、`finished`、`failed`、`cancelled`）、`receivedBytes`、`expectedBytes`、`error`。
-- `saved`：上次用 `indium.save()` 存的東西。
-
-## 回報
-
-```js
-indium.progress({ received: 1200, expected: 5000, phase: '合併' });
-indium.files([{ path: 'big.iso', size: 5000, received: 5000 }]);
-indium.save({ step: 3 });        // 下次 onStart 的 saved
-indium.state('completed');
-```
-
-| 狀態 | 意思 |
-|---|---|
-| `'completed'` | 完成。先用 `indium.files` 說有哪些檔案 |
-| `{ failed: '原因' }` | 失敗，原因會顯示給使用者 |
-| `{ needsUser: '要做什麼' }` | 停下來等使用者 |
-| `{ needsLogin: true }` | 登入過期。使用者登入後會自動再開始 |
-
-## 檔案
-
-引擎只能讀寫自己任務的資料夾，用 [`indium.fs`](api.md#檔案)。一次最多讀 16 MB，記憶體總共 64 MB，所以大檔案要分段搬。
-
-需要很多計算的（解壓縮、影音處理），用 [WASM](wasm.md) 會快很多。

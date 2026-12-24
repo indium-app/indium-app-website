@@ -1,17 +1,17 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>書籤</title>
+<title>Bookmarks</title>
 <style>
   :root { color-scheme: light dark; font: 17px -apple-system, sans-serif; }
   body { margin: 20px; }
   input { width: 100%; box-sizing: border-box; font: inherit; padding: 10px; }
   li { overflow-wrap: anywhere; margin: 8px 0; }
 </style>
-<form id="add"><input id="url" type="url" placeholder="https://…" required></form>
+<form id="add"><input id="url" type="url" placeholder="https://..." required></form>
 <ul id="links"></ul>
-<button id="download">全部下載</button>
+<button id="download">Download All</button>
 <p id="note"></p>
 <script>
   const call = async (method, path, body) => {
@@ -34,7 +34,7 @@
     call('POST', '/api/links', { url: document.querySelector('#url').value }).then(show, (e) => note(e.message));
   };
   document.querySelector('#download').onclick = () =>
-    call('POST', '/api/download').then(({ created }) => note(created ? '已加入下載' : '已取消'), (e) => note(e.message));
+    call('POST', '/api/download').then(({ created }) => note(created ? 'Added to downloads' : 'Cancelled'), (e) => note(e.message));
   call('GET', '/api/links').then(show, (e) => note(e.message));
 </script>
 </html>

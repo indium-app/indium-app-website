@@ -30,6 +30,7 @@ description: 每一個權限、網頁的權限、防火牆的規則。
 | `downloads` | `{ page?, user? }` | 網頁自己觸發的、使用者長按選的下載怎麼處理 |
 | `linkMenu` | `(string \| object)[]` | 長按連結的選單：`"download"` 是「下載連結」；自己的寫 `{ "id": "save", "title": "收藏" }`，按了送 [`menu`](events.md#menu) 事件 |
 | `sniff` | `string[]` | 要找的媒體：`hls`、`dash`、`video`、`audio`，或 `all`。`mse` 是[錄製](browser.md#record) |
+| `openApps` | `'off' \| 'on' \| 'event'` | 網頁能不能打開其他 App |
 | `script` | `'page'` | 腳本和網頁自己的程式在同一個環境。不寫是分開的 |
 
 `downloads` 的值：
@@ -39,6 +40,14 @@ description: 每一個權限、網頁的權限、防火牆的規則。
 | `on` | 預設。附件和瀏覽器顯示不了的，打開新增下載視窗；取消就交回網頁 |
 | `event` | 每個回應都送 [`download`](events.md#download) 事件，由程式判斷 |
 | `off` | 不下載 |
+
+`openApps` 的值：
+
+| 值 | |
+|---|---|
+| `off` | 預設。連結留在網頁裡開，App 自己的網址（`youtube:`、`mailto:`）沒有作用 |
+| `on` | 有 App 認得就跳過去，和 Safari 一樣 |
+| `event` | 送 [`openApp`](events.md#openapp) 事件，由程式判斷 |
 
 ## 防火牆
 

@@ -113,6 +113,21 @@ indium.on('download', async (e) => {
 });
 ```
 
+## `openApp`
+
+網頁要去別的網站，或 App 自己的網址。[`web.openApps`](permissions.md#web) 設成 `event` 時才送。
+
+| 屬性 | 型別 | |
+|---|---|---|
+| `url` | `string` | |
+| `tab` | [`Tab`](browser.md#tab) | |
+
+回傳 `true`，有 App 認得就跳過去。其他的都留在網頁裡開。網頁在等，5 秒內沒有回答就不跳。
+
+```js
+indium.on('openApp', ({ url }) => url.startsWith('https://maps.apple.com/'));
+```
+
 ## `sniff`
 
 找到影片或聲音。[`web.sniff`](permissions.md#web) 有宣告的才送。

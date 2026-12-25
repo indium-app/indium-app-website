@@ -54,7 +54,7 @@ indium.web.pages(): Promise<Page[]>
 
 | 屬性 | 型別 | |
 |---|---|---|
-| `id`、`title` | `string` | |
+| `kind`、`id`、`title` | `string` | `kind` 是 `page`，見 [handle](handle.md) |
 | `url` | `string \| null` | |
 | `loading` | `boolean` | |
 | `given` | `boolean` | 瀏覽器[交來的分頁](types.md#分頁) |

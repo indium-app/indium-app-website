@@ -29,7 +29,7 @@ iOS 上是直譯執行，比電腦慢很多。沒有執行緒。
 ## 編譯
 
 1. 把 [`indium.wit`](https://github.com/HuJK/indium-download-manager/blob/main/Wasm/wit/indium.wit) 複製到 `wit/`。
-2. 選一個 world：Task 是 `task`，守護進程是 `daemon-program`。
+2. 選一個 world：Task 是 `task-program`，守護進程是 `daemon-program`。
 3. 編譯，把 `.wasm` 放進插件的資料夾。
 
 ```toml
@@ -41,7 +41,7 @@ wit-bindgen = { version = "0.64", features = ["async"] }
 ```
 
 ```rust
-wit_bindgen::generate!({ world: "task", path: "wit", generate_all });
+wit_bindgen::generate!({ world: "task-program", path: "wit", generate_all });
 
 use exports::indium::plugin::engine::*;
 use indium::plugin::report;
@@ -75,8 +75,8 @@ world 裡的函式都要有。上架時別人要能編出一模一樣的檔案�
 用 [`componentize-go`](https://github.com/bytecodealliance/componentize-go)，要 Go 1.27.1 以上：
 
 ```sh
-componentize-go -d wit -w task bindings
-componentize-go -d wit -w task build -o plugin.wasm
+componentize-go -d wit -w task-program bindings
+componentize-go -d wit -w task-program build -o plugin.wasm
 ```
 
 函式寫在 `export_indium_plugin_engine`，守護進程還有 `export_indium_plugin_daemon`。需要的改動 Go 還沒收，所以第一次會下載一份改過的 Go。
@@ -110,7 +110,7 @@ func Start(begin Begin) (out Done) {
 - App 呼叫的函式，在全部的 goroutine 都停下、又沒有在等 App 時就結束。所以不能在 `Start` 裡等另一個事件，等事件來了，在那個函式裡接著做。
 - `time.Sleep` 也是這樣，會讓任務失敗。用 `wasi:clocks/monotonic-clock@0.3.0` 的 `WaitFor`。
 - `net` 不能連線。用 `http.Fetch` 或 `wasi:sockets@0.3.0`。
-- App 回傳的資料會一直佔著記憶體，這是 `componentize-go` 目前的問題。大量使用 `http.Fetch`、`picked.Read` 或 `crypto` 時，用 `go.bytecodealliance.org/pkg/wit/runtime` 的 `Unpin()` 放掉。別的 goroutine 正在等 App 回答時不能呼叫。
+- App 回傳的資料會一直佔著記憶體，這是 `componentize-go` 目前的問題。大量使用 `http.Fetch`、`file.Read` 或 `crypto` 時，用 `go.bytecodealliance.org/pkg/wit/runtime` 的 `Unpin()` 放掉。別的 goroutine 正在等 App 回答時不能呼叫。
 
 ## 執行
 
@@ -125,8 +125,17 @@ func Start(begin Begin) (out Done) {
 | `/task` | Task 的任務資料夾。`add` 時沒有 |
 | `/data` | 守護進程自己的資料夾，會留著 |
 | `/tasks/<任務 id>` | 守護進程的任務資料夾，任務在跑時才有 |
+| `/mnt/<handle 的 id>` | 掛載的 [handle](handle.md) |
 
 `begin.folder` 就是任務資料夾的位置。
+
+`files.mount(id)` 掛載使用者選的檔案或資料夾，回傳路徑，之後用 `std::fs` 或 `os` 讀寫。檔案是 `/mnt/<id>/<檔名>`。`files.unmount(id)` 提早拿掉。
+
+```rust
+let folder = prompt::folder(Some(task), false, false, question).await?.unwrap();
+let at = files::mount(folder.id).await?;
+for entry in std::fs::read_dir(&at)? { … }
+```
 
 磁碟[放不下的名稱](fs.md#檔名)得到 `invalid`，可以先用 `files.info` 查。不能建立連結，得到 `not-permitted`。
 

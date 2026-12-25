@@ -106,7 +106,7 @@ indium.browser.backgroundRoute(options?: { timeout?: number } | false): Promise<
 
 | 屬性 | 型別 | |
 |---|---|---|
-| `id`、`title` | `string` | |
+| `kind`、`id`、`title` | `string` | `kind` 是 `tab`，見 [handle](handle.md) |
 | `url` | `string \| null` | |
 | `loading`、`active` | `boolean` | |
 | `progress` | `number` | 載入進度，0 到 1 |
@@ -122,7 +122,7 @@ indium.browser.backgroundRoute(options?: { timeout?: number } | false): Promise<
 | `requests()` | `Promise<FoundMedia[]>` | 這一頁[找到的媒體](#foundmedia)，舊的在前。換頁後重新算 |
 | `evaluate(script, arg?)` | `Promise<any>` | 在網頁裡執行 |
 
-分頁關掉後，丟出 `MessageError`。
+分頁關掉後，丟出 `InvalidStateError`。
 
 **`evaluate`** 的 `script` 是函式，或一段函式的內容（用 `arg` 拿參數）。函式會轉成文字送進網頁，看不到外面的變數。`arg` 和結果都要能轉成 JSON。它看得到網頁的內容，看不到網頁自己的變數；要看得到，宣告 [`web.script: "page"`](permissions.md#web)。
 

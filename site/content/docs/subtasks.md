@@ -62,7 +62,7 @@ await indium.create({
 
 | 屬性 | 型別 | |
 |---|---|---|
-| `id`、`engine` | `string` | |
+| `kind`、`id`、`engine` | `string` | `kind` 是 `subtask`，見 [handle](handle.md) |
 | `state` | [`TaskState`](tasks.md#taskstate) | |
 | `received` | `number` | |
 | `expected` | `number` | 知道才有 |
@@ -71,4 +71,4 @@ await indium.create({
 | `needsLogin` | `boolean` | [等使用者登入](#登入過期)時是 `true` |
 | `pause()`、`resume()`、`remove()` | `() => Promise<void>` | |
 
-`create()` 回傳的只有 `id`、`engine` 和函式，其他的在 [`onChild`](engine.md#onchild) 和 [`start.children`](engine.md#onstart) 裡。
+`create()` 回傳的只有 `kind`、`id`、`engine` 和函式，其他的在 [`onChild`](engine.md#onchild) 和 [`start.children`](engine.md#onstart) 裡。

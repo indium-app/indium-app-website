@@ -57,6 +57,7 @@
         "docs/fetch", "docs/net",
         "docs/storage",
         "docs/runtime",
+        "docs/handle",
         "docs/types"
       ]
     ],

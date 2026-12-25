@@ -82,10 +82,10 @@ indium.fs.exists(path: string): boolean
 ## `list()`
 
 ```ts
-indium.fs.list(): string[]
+indium.fs.list(path?: string): string[]
 ```
 
-全部的檔案，包括子資料夾裡的。
+全部的檔案，包括子資料夾裡的。寫了 `path` 就只有那個資料夾裡的。
 
 ## `move()`
 
@@ -102,6 +102,32 @@ indium.fs.remove(path: string): void
 ```
 
 刪除檔案或資料夾。不存在也不會有錯誤。
+
+## `mount()`
+
+```ts
+indium.fs.mount(handle: PickedFile | Folder): Promise<string>
+```
+
+讓上面的函式讀得到使用者選的[檔案](types.md#pickedfile)或[資料夾](handle.md#folder)。回傳它的路徑，例如 `/mnt/f_1a2b3c4d/影片.zip`。
+
+- 檔案只能讀。資料夾看 `writable`，只能讀的寫入時丟出 `NotAllowedError`。
+- 使用者的資料夾裡，`remove()` 只刪檔案和空的資料夾，`move()` 不會蓋掉有東西的資料夾，丟出 `InvalidModificationError`。
+- 程式結束時自動拿掉。
+
+```js
+const folder = await indium.prompt.folder({ title: '字幕放在哪裡' });
+const at = await indium.fs.mount(folder);
+for (const path of indium.fs.list(at)) indium.log(path, indium.fs.size(path));
+```
+
+## `unmount()`
+
+```ts
+indium.fs.unmount(handle: PickedFile | Folder): Promise<void>
+```
+
+提早拿掉。handle 還能用。
 
 ## `info()`
 

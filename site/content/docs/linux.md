@@ -78,6 +78,35 @@ Indium 在 App 裡模擬 arm64 的 Linux，每個插件一個容器。比 JS 和
 | `names` | `utf8` 或 `bytes` |
 | `max_file` | 同上，`0` 是沒有限制 |
 
+## 掛載
+
+使用者選的檔案和資料夾是 [handle](handle.md)，用它的 `id` 掛載，之後就是一般的檔案：
+
+```sh
+mount -t indium d_1a2b3c4d /mnt/movies
+mount -t indium -o ro f_5e6f7a8b /mnt/picked
+umount /mnt/movies
+```
+
+```c
+mount("d_1a2b3c4d", "/mnt/movies", "indium", 0, NULL);
+```
+
+- 檔案掛上去是一個資料夾，裡面只有那個檔案。
+- 掛載點是已經存在的資料夾。
+- 名稱的規則和 `/indium` 一樣。
+- 使用者收回，或任務結束時自動卸下。已經打開的檔案可以用到關掉。
+
+| | 錯誤 |
+|---|---|
+| 沒有這個 handle，或已經收回 | `ENOENT` |
+| 硬碟沒接 | `ENXIO` |
+| 只能讀，但沒有加 `ro`。`mount` 指令會自己加上再試 | `EROFS` |
+| 那裡已經掛了 | `EBUSY` |
+| 其他類型的檔案系統，或不是 root | `EPERM` |
+| `umount` 時還有檔案開著 | `EBUSY` |
+| `umount` 的是 Indium 掛的 | `EPERM` |
+
 ## 連線
 
 用 `AF_VSOCK` 聽 `$INDIUM_PORT`，60 秒內要接受連線。

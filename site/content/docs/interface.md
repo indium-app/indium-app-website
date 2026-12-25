@@ -22,17 +22,17 @@ WASM 直接用這個檔案產生型別。Linux 用名稱呼叫，例如 `report.
 | `context` | [`indium.settings`](settings.md)、[`languages`、`language`、`texts`](locales.md) | |
 | `report` | [回報](report.md) | |
 | `subtasks` | [子任務](subtasks.md) | |
-| `web` | [網頁](web.md) | 用 `page.id` 指定網頁 |
-| `picked` | [`PickedFile`](types.md#pickedfile) | 用 `handle` 指定檔案 |
+| `web` | [網頁](web.md) | 打開和列出網頁 |
+| `page`、`file`、`folder`、`subtask` | [handle](handle.md) 的操作 | 第一個參數是 `id` |
 | `prompt` | [提問](prompt.md) | |
 | `storage` | [`indium.storage`](storage.md) | |
-| `files` | [`indium.fs.info()`](fs.md#info) | 不給 `task` 是插件自己的資料夾。讀寫檔案用 WASI 或 Linux 的方式 |
+| `files` | [`indium.fs.info()`](fs.md#info) | 不給 `task` 是插件自己的資料夾。讀寫檔案用 WASI 或 Linux 的方式。`mount` 只有 [WASM](wasm.md#檔案) 能用 |
 | `crypto` | [`crypto.subtle`](runtime.md#加密) | `digest`、`hmac`、`encrypt`、`decrypt`，金鑰直接給 |
 | `jar` | [`indium.jar`](accounts.md) | |
 | `media` | [FFmpeg](media.md) | 要看進度：`start` 拿到 `id`，一直呼叫 `next`，直到沒有東西 |
 | `http` | [`fetch`](fetch.md) | |
-| `tasks` | [`indium.tasks`](tasks.md) | 只有守護進程 |
-| `browser` | [`indium.browser`](browser.md) | 只有守護進程 |
+| `tasks`、`task` | [`indium.tasks`](tasks.md)、[`TaskHandle`](tasks.md#taskhandle) | 只有守護進程 |
+| `browser`、`tab` | [`indium.browser`](browser.md)、[`Tab`](browser.md#tab) | 只有守護進程 |
 
 跟一個任務有關的都要給 `task`。`web`、`prompt` 不屬於任務時不用給，例如在 `engine.add` 裡。
 

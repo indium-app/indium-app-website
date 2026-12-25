@@ -57,10 +57,13 @@ description: 檔案、請求、任務的內容、使用者選的檔案、引擎�
 
 ## `PickedFile`
 
-使用者選的檔案。是 Indium 複製的一份，任務完成或刪除時才刪掉。[`parameters`](manifest.md#parameters) 要有 `file`。
+使用者選的檔案，是一種 [handle](handle.md)。是 Indium 複製的一份，任務完成或刪除時才刪掉。[`parameters`](manifest.md#parameters) 要有 `file`。
+
+在 JS 裡就是瀏覽器的 [`File`](https://developer.mozilla.org/docs/Web/API/File)，`slice()`、`stream()`、`text()`、放進 `FormData` 都可以，要用時才讀。大檔案用 `slice()` 或 `stream()`，或[掛載](fs.md#mount)。
 
 | 屬性 | 型別 | |
 |---|---|---|
+| `kind`、`id` | `string` | `kind` 是 `file` |
 | `name` | `string` | 檔名 |
 | `size` | `number` | 位元組 |
 | `type` | `string \| null` | MIME 類型 |
@@ -69,7 +72,7 @@ description: 檔案、請求、任務的內容、使用者選的檔案、引擎�
 
 ```js
 indium.engine.onAdd(async ({ file }) => {
-  const text = new TextDecoder().decode(await file.read(0, file.size));
+  const text = await file.text();
   return { name: file.name, files: text.split('\n').filter(Boolean) };
 });
 ```

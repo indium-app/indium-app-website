@@ -80,14 +80,14 @@ indium.tasks.onAnswer(fn: (request: string | null, task: TaskHandle | null) => v
 
 | 屬性 | 型別 | |
 |---|---|---|
-| `id` | `string` | |
+| `kind`、`id` | `string` | `kind` 是 `task`，見 [handle](handle.md) |
 | `managed` | `boolean` | 由這個插件管理。只有守護進程是 `true`，以下的函式也只有這時才有 |
 | `add(files)` | `(FileSpec[]) => Promise<string[]>` | 加檔案，不再問使用者。只限資料夾任務，只能用網址，不能用代號。回傳檔案的 id |
 | `info()` | `() => Promise<TaskInfo>` | |
 | `pause()` | `() => Promise<true>` | |
 | `resume()` | `() => Promise<true>` | App 要在前景 |
 
-使用者收回管理權、刪了任務、停用插件後，丟出 `MessageError`。
+使用者收回管理權、刪了任務、停用插件後，丟出 `InvalidStateError`。
 
 ```js
 const folder = await indium.tasks.create({ name: 'Inbox', folder: true, engine: 'self', files });

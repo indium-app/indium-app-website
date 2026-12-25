@@ -1,7 +1,7 @@
 ---
 title: indium.prompt
 nav: `indium.prompt`
-description: 問使用者問題：表單、選檔案、網站、插件自己的畫面。
+description: 問使用者問題：表單、選檔案、選資料夾、網站、插件自己的畫面。
 ---
 # `indium.prompt`
 
@@ -12,7 +12,7 @@ description: 問使用者問題：表單、選檔案、網站、插件自己的�
 
 {{summary}}
 
-`form()`、`web()`、`page()` 共用的屬性：
+`form()`、`folder()`、`web()`、`page()` 共用的屬性：
 
 | 屬性 | 型別 | 預設 | |
 |---|---|---|---|
@@ -54,6 +54,28 @@ indium.prompt.files(files: { name: string; path?: string; size?: number }[]): Pr
 
 ```js
 const chosen = start.choose ? await indium.prompt.files(files) : files;
+```
+
+## `folder()`
+
+```ts
+indium.prompt.folder(options: { title?, message?, id?, write?: boolean, again?: boolean }): Promise<Folder | null>
+```
+
+讓使用者選一個資料夾，可以在外接硬碟上。回傳 [`Folder`](handle.md#folder)。
+
+| 屬性 | 型別 | 預設 | |
+|---|---|---|---|
+| `write` | `boolean` | `false` | 要寫入。使用者看得到要的是讀取還是寫入 |
+| `again` | `boolean` | `false` | 就算選過也重新問 |
+
+- 選過的會記得：同一個任務（UI 和守護進程自己的是同一個插件）再問同一個 `id`，直接得到上次的資料夾，App 重開後也是。
+- 使用者在插件的設定頁看得到給了哪些資料夾，可以收回。
+- 不能選 iCloud 雲碟的資料夾。
+
+```js
+const folder = await indium.prompt.folder({ title: '備份到', write: true });
+await folder.write('log.txt', '完成');
 ```
 
 ## `web()`

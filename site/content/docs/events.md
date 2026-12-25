@@ -143,7 +143,7 @@ indium.on('sniff', async (e) => {
 
 ## `mediaSource`
 
-[錄製](browser.md#record)打開時，網頁要用 MSE 播放。
+網頁要用 MSE 播放，或這樣播放的影片要進全螢幕，看[錄製](browser.md#record)的設定。
 
 | 屬性 | 型別 | |
 |---|---|---|
@@ -151,8 +151,20 @@ indium.on('sniff', async (e) => {
 | `title` | `string` | |
 | `url` | `string \| null` | |
 | `tab` | [`Tab`](browser.md#tab) | |
+| `duration` | `number \| null` | 影片長度，秒。還沒開始播是 `null`；直播的不準 |
+| `currentTime` | `number \| null` | 播到哪裡，秒 |
 
-用 `ref` 呼叫 `tasks.create` 就開始錄，分頁[變成任務的](types.md#分頁)。影片會等使用者回答；取消就照原本的方式播。錄製中不要換頁。
+用 `ref` 呼叫 `tasks.create` 就開始錄，分頁[變成任務的](types.md#分頁)。影片會等使用者回答；取消就照原本的方式播，或進全螢幕。錄製中不要換頁。
+
+`tasks.create` 的 `options`：
+
+| 選項 | 預設 | |
+|---|---|---|
+| `from` | 自動 | 開始，秒或 `'1:02:03'`。自動：兩小時以內從頭；更長的，從目前位置前 10 分鐘 |
+| `to` | 播完 | 結束 |
+| `next` | `4` | 播完後等幾秒，網頁接著播的也下載。`0` 不等，`-1` 或 `'inf'` 一直等 |
+
+範圍只用在影片，不用在前面的廣告。網站給不了那麼前面的，就從它給得出的最早的地方開始。
 
 ```js
 indium.on('mediaSource', async (e) => {

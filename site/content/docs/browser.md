@@ -73,12 +73,18 @@ indium.browser.closePanel(): Promise<void>
 ## `record()`
 
 ```ts
-indium.browser.record(kind: 'mse', on?: boolean): Promise<boolean>
+indium.browser.record(kind: 'mse', on?: boolean | 'fullscreen'): Promise<boolean | 'fullscreen' | null>
 ```
 
-開關 MSE 錄製，回傳現在的狀態。不寫 `on` 只回傳狀態。
+設定什麼時候送 [`mediaSource`](events.md#mediasource) 事件，回傳現在的值。不寫 `on` 只回傳。app 會記住；還沒設定過是 `null`。
 
-打開後，網頁要用 MSE 播放時送 [`mediaSource`](events.md#mediasource) 事件。要宣告 `web.sniff` 的 `mse`。目前的網頁會重新載入。只支援 MP4 分段，不支援 DRM。
+| `on` | |
+|---|---|
+| `false` | 不送 |
+| `true` | 網頁要用 MSE 播放時。回答之前影片不會播 |
+| `'fullscreen'` | 用 MSE 播放的影片進全螢幕時。之前照常播放 |
+
+要宣告 `web.sniff` 的 `mse`。改變時目前的網頁會重新載入。只支援 MP4 分段，不支援 DRM。
 
 ## `backgroundRoute()`
 

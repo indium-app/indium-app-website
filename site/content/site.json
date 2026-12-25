@@ -4,7 +4,8 @@
     [
       "",
       [
-        "docs/index"
+        "docs/index",
+        "docs/architecture"
       ]
     ],
     [
@@ -53,7 +54,7 @@
     [
       "共用",
       [
-        "docs/fetch",
+        "docs/fetch", "docs/net",
         "docs/storage",
         "docs/runtime",
         "docs/types"
@@ -62,7 +63,7 @@
     [
       "其他環境",
       [
-        "docs/daemon",
+        "docs/daemon", "docs/interface",
         "docs/wasm",
         "docs/linux",
         "docs/gopeed"

@@ -1,19 +1,18 @@
 ---
 title: WASM
 nav: WASM
-description: WebAssembly 寫的 Task：匯入的函式、收到的訊息、送出的要求。
+description: WebAssembly 寫的 Task 和守護進程：編譯、檔案、連線。
 ---
 # WASM
 
 | | |
 |---|---|
-| 可用 | Task |
-| 宣告 | `engine.env: "wasm"` |
-| 格式 | WASI preview 1。Go：`GOOS=wasip1 GOARCH=wasm`；Rust：`wasm32-wasip1` |
-| 檔案 | 任務資料夾掛在 `/task`。`add` 時沒有 |
-| 連線 | 不能自己連，用[子任務](#create) |
+| 可用 | Task、[守護進程](daemon.md) |
+| 宣告 | `env: "wasm"`、`entry` |
+| 格式 | WASI 0.3 的 component，底下也可以用 0.2。Rust：`wasm32-wasip3`；[Go](#go)：`componentize-go` |
+| 函式 | [介面](interface.md) |
 | 記憶體 | 1 GB |
-| 紀錄 | stdout、stderr |
+| 紀錄 | stdout、stderr、`log.write` |
 
 ```json
 "engine": {
@@ -23,148 +22,149 @@ description: WebAssembly 寫的 Task：匯入的函式、收到的訊息、送�
 }
 ```
 
-iOS 上是直譯執行，比電腦慢很多。任務還沒完成就結束的模組，任務會失敗；只在等子任務時，抓完會再啟動。回報 `completed` 或 `failed` 之後要自己結束。
+iOS 上是直譯執行，比電腦慢很多。沒有執行緒。
 
-Go 可以直接複製 `Samples/indium-plugin-unpack/indium.go`，以下都包好了。
+完整的例子是 `Samples/indium-plugin-unpack`。
 
-## 匯入的函式
+## 編譯
 
-模組 `indium`。參數和回傳值都是 `i32`，訊息是 UTF-8 的 JSON。`buf`、`cap` 是緩衝區和大小，回傳值是訊息的長度。
+1. 把 [`indium.wit`](https://github.com/HuJK/indium-download-manager/blob/main/Wasm/wit/indium.wit) 複製到 `wit/`。
+2. 選一個 world：Task 是 `task`，守護進程是 `daemon-program`。
+3. 編譯，把 `.wasm` 放進插件的資料夾。
 
-| 函式 | |
-|---|---|
-| `next(buf, cap)` | 等下一則訊息 |
-| `poll(buf, cap)` | 不等，沒有訊息是 0 |
-| `call(req, reqLen, buf, cap)` | 送一個要求，答案寫進 `buf`。失敗是 `{ "error": "…" }` |
-| `result(buf, cap)` | 長度大於 `cap` 時什麼都沒寫，用大一點的緩衝區再拿一次 |
+```toml
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+wit-bindgen = { version = "0.64", features = ["async"] }
+```
+
+```rust
+wit_bindgen::generate!({ world: "task", path: "wit", generate_all });
+
+use exports::indium::plugin::engine::*;
+use indium::plugin::report;
+
+struct Plugin;
+
+impl Guest for Plugin {
+    async fn add(_: Offer, _: Vec<(String, Any)>) -> Result<Answer, Error> {
+        Ok(Answer::AsIs)
+    }
+    async fn start(begin: Begin) -> Result<(), Error> {
+        std::fs::write(format!("{}/hello.txt", begin.folder), "hello").unwrap();
+        report::state(&begin.task, &report::TaskStatus::Completed);
+        Ok(())
+    }
+    // update、child、page、priority、stop、settings：不需要的留空
+}
+
+export!(Plugin);
+```
+
+```sh
+rustup target add wasm32-wasip3
+cargo build --release --target wasm32-wasip3
+```
+
+world 裡的函式都要有。上架時別人要能編出一模一樣的檔案，見[要編譯的插件](publish.md#要編譯的插件)。
+
+### Go
+
+用 [`componentize-go`](https://github.com/bytecodealliance/componentize-go)，要 Go 1.27.1 以上：
+
+```sh
+componentize-go -d wit -w task bindings
+componentize-go -d wit -w task build -o plugin.wasm
+```
+
+函式寫在 `export_indium_plugin_engine`，守護進程還有 `export_indium_plugin_daemon`。需要的改動 Go 還沒收，所以第一次會下載一份改過的 Go。
 
 ```go
-for {
-	m := Next()
-	switch m.Type {
-	case "call": // m.Method == "add"：照原樣收就 Reply(m.ID, true)，然後 return
-	case "start": // m.Children 裡已經完成的直接處理，沒有才 Create(m.Descriptor.Requests[0], "input")
-	case "child": // m.Event == "finished": 讀 /task/input，寫結果，Files(...)，Completed()，然後 return
-	case "stop":
-		return
-	}
+package export_indium_plugin_engine
+
+import (
+	"os"
+
+	. "go.bytecodealliance.org/pkg/wit/types"
+	. "wit_component/indium_plugin_engine"
+	"wit_component/indium_plugin_report"
+)
+
+type Done = Result[Unit, Error]
+
+func Add(Offer, []Tuple2[string, Any]) Result[Answer, Error] {
+	return Ok[Answer, Error](MakeAnswerAsIs())
 }
+
+func Start(begin Begin) (out Done) {
+	os.WriteFile(begin.Folder+"/hello.txt", []byte("hello"), 0o644)
+	indium_plugin_report.State(begin.Task, indium_plugin_report.MakeTaskStatusCompleted())
+	return
+}
+
+// Update、Child、Page、Priority、Stop、Settings：不需要的留空
 ```
 
-## 收到的訊息
+- App 呼叫的函式，在全部的 goroutine 都停下、又沒有在等 App 時就結束。所以不能在 `Start` 裡等另一個事件，等事件來了，在那個函式裡接著做。
+- `time.Sleep` 也是這樣，會讓任務失敗。用 `wasi:clocks/monotonic-clock@0.3.0` 的 `WaitFor`。
+- `net` 不能連線。用 `http.Fetch` 或 `wasi:sockets@0.3.0`。
+- App 回傳的資料會一直佔著記憶體，這是 `componentize-go` 目前的問題。大量使用 `http.Fetch`、`picked.Read` 或 `crypto` 時，用 `go.bytecodealliance.org/pkg/wit/runtime` 的 `Unpin()` 放掉。別的 goroutine 正在等 App 回答時不能呼叫。
 
-不認得的請略過。
+## 執行
 
-| `type` | 內容 |
+- 函式之間只在 `await` 時輪流。長時間計算要偶爾讓一下，不然聽不到 `stop`：Rust 是 `wit_bindgen::yield_async().await`，Go 是 `async.Yield()`。
+- `stop` 之後 5 秒還沒結束的，會被強制結束。
+- 當掉或 `panic` 時任務失敗，原因在紀錄裡。
+
+## 檔案
+
+| 路徑 | |
 |---|---|
-| `call` | `id`、`method`：`add`、`params`：[`onAdd`](engine.md#onadd) 的 `request`、`options`，加上 `settings`、`languages`、`language`、`texts`。用 [`reply`](#reply) 回答，**一定要回答**，之後就結束 |
-| `start` | [`StartEvent`](engine.md#onstart)，加上 `settings`、`languages`、`language`、`texts` |
-| `update` | [`onUpdate`](engine.md#onupdate) |
-| `priority` | [`onPriority`](engine.md#onpriority) |
-| `stop` | [`onStop`](engine.md#onstop) |
-| `child` | [`onChild`](engine.md#onchild)，種類在 `event` |
-| `page` | [`PageEvent`](web.md#pageevent)，種類在 `event` |
-| `settings` | [`settings`、`changed`](events.md#settings) |
-| `answer` | `web`、`handle`、`prompt` 的答案：`id`、`result` 或 `error` |
-| `ffmpeg` | `id`，`event` 是 `progress`、`finished`、`failed` |
+| `/task` | Task 的任務資料夾。`add` 時沒有 |
+| `/data` | 守護進程自己的資料夾，會留著 |
+| `/tasks/<任務 id>` | 守護進程的任務資料夾，任務在跑時才有 |
 
-## 送出的要求
+`begin.folder` 就是任務資料夾的位置。
 
-名稱在 `op`。
+磁碟[放不下的名稱](fs.md#檔名)得到 `invalid`，可以先用 `files.info` 查。不能建立連結，得到 `not-permitted`。
 
-| `op` | 其他屬性 | 答案 |
-|---|---|---|
-| `progress`、`files`、`state`、`save`、`setFileName` | [回報](report.md)的屬性 | |
-| `log` | `level`、`message` | |
-| [`reply`](#reply) | `id`，`result` 或 `error` | |
-| [`create`](#create) | [`SubtaskOptions`](subtasks.md#create) | `id` |
-| `child` | `id`、`action`：`pause`、`resume`、`remove` | |
-| [`ffmpeg`](#ffmpeg)、`ffmpegStop`、`ffprobe` | `args`，或 `id` | 見下面 |
-| [`web`](#web)、[`handle`](#handle)、[`prompt`](#prompt) | 見下面 | `id`，做完送 `answer` |
+## 加密
 
-```json
-{ "op": "progress", "received": 1200, "expected": 5000, "phase": "解壓縮" }
-{ "op": "files", "files": [ { "path": "a.txt", "size": 10, "received": 10 } ] }
-{ "op": "state", "state": "completed" }
-{ "op": "state", "failed": "壓縮檔壞了" }
-{ "op": "save", "value": { "step": 3 } }
-{ "op": "setFileName", "name": "照片" }
-{ "op": "log", "level": "info", "message": "…" }
+```wit
+digest: func(hash: string, data: list<u8>) -> result<list<u8>, error>;
+hmac: func(hash: string, key: list<u8>, data: list<u8>) -> result<list<u8>, error>;
+encrypt: func(cipher: cipher, data: list<u8>) -> result<list<u8>, error>;
+decrypt: func(cipher: cipher, data: list<u8>) -> result<list<u8>, error>;
 ```
 
-### `reply`
+[介面](interface.md)的 `crypto`，由 App 用 CPU 的指令算。自己帶的實作是直譯執行，慢幾百倍。
 
-回答 `call`。`result` 是 [`onAdd`](engine.md#onadd) 的回傳值，`error` 照原文顯示。要登入、要設定寫成 `needs`。
+| `cipher` | |
+|---|---|
+| `name` | `AES-CBC`（PKCS #7 補齊）、`AES-CTR`、`AES-GCM`（最後 16 bytes 是 tag） |
+| `key` | 16、24 或 32 bytes |
+| `iv` | 16 bytes，`AES-GCM` 至少 12 bytes。`AES-CTR` 是第一個計數器 |
+| `counter-length` | `AES-CTR` 的計數器有幾個 bit，預設 128 |
+| `additional-data` | `AES-GCM` 一起驗證的資料 |
 
-```json
-{ "op": "reply", "id": 1, "result": true }
-{ "op": "reply", "id": 1, "result": { "name": "相簿", "files": [ { "name": "1.jpg", "request": "https://…" } ] } }
-{ "op": "reply", "id": 1, "result": { "needs": "login", "account": "site", "message": "…" } }
-{ "op": "reply", "id": 1, "error": "找不到相簿" }
+`hash` 是 `SHA-1`、`SHA-256`、`SHA-384` 或 `SHA-512`。解不開時的錯誤是 `OperationError`。
+
+```rust
+use indium::plugin::crypto::{Cipher, decrypt};
+
+let cipher = Cipher { name: "AES-CBC".into(), key, iv, counter_length: None, additional_data: None };
+let plain = decrypt(&cipher, &data)?;
 ```
 
-### `create`
+## 連線
 
-```json
-{ "op": "create", "files": [ { "name": "input", "request": { "url": "https://…" } } ] }
-{ "op": "child", "id": "…", "action": "pause" }
-```
+| | |
+|---|---|
+| `http.fetch` | 和 JS 的 [`fetch`](fetch.md) 一樣，有登入、代理和指紋 |
+| `wasi:http` | 標準的 HTTP client，0.2 和 0.3 |
+| `wasi:sockets` | 底層連線，0.2 和 0.3，Rust 是 `std::net`。要宣告 [`sockets`](permissions.md) |
+| `wasi:tls@0.3.0-draft` | 在 socket 上由 App 做 TLS，程式只看到明文，憑證由系統判斷。這是 WASI 的草案，正式版出來會跟著換 |
 
-網頁給的[代號](types.md#代號)寫成 `"request": { "url": "indium-ref:代號" }`，要在 10 秒內交出去。
-
-### `ffmpeg`
-
-馬上回 `id`，之後送 `ffmpeg` 訊息。`ffprobe` 做完才回。檔名從任務資料夾算起。
-
-```json
-{ "op": "ffmpeg", "args": ["-i", "a.ts", "-c", "copy", "a.mp4"] }
-{ "op": "ffmpegStop", "id": "…" }
-{ "op": "ffprobe", "args": ["-show_streams", "a.mp4"] }
-```
-
-### `web`
-
-| `action` | 其他屬性 | 答案 |
-|---|---|---|
-| `open` | [`OpenOptions`](web.md#open) | [`Page`](web.md#page) 的屬性 |
-| `pages` | | 全部的網頁 |
-
-```json
-{ "op": "web", "action": "open", "url": "https://locker.example/f/1" }
-```
-
-### `handle`
-
-對一個[代號](types.md#代號)呼叫它的方法：網頁的 `id`，或檔案的 `handle`。
-
-| | `method` | 其他屬性 |
-|---|---|---|
-| [檔案](types.md#pickedfile) | `read` | `offset`、`length`。答案是 base64 |
-| | `save` | `path` |
-| [網頁](web.md#page) | `navigate` | `url`、`until`、`timeout` |
-| | `evaluate` | `body`、`arg` |
-| | `addScript` | `source`、`runAt` |
-| | `record` | `kind`、`on` |
-| | `state`、`back`、`forward`、`reload`、`stop`、`close` | |
-
-檔案在 `request.file` 和 `start.file` 是 `{ handle, name, size, type }`。
-
-```json
-{ "op": "handle", "handle": "f_1a2b3c4d", "method": "read", "offset": 0, "length": 65536 }
-{ "op": "handle", "handle": "…", "method": "evaluate", "body": "return document.title" }
-```
-
-### `prompt`
-
-| `action` | 其他屬性 | 答案 |
-|---|---|---|
-| `ask` | `kind`：`form`、`files`、`web`、`page`，和[提問](prompt.md)的屬性 | `{ id, value }`，`files` 的是勾選的位置（從 0 算）；`web` 是 `{ id, page }`，之前答過的是 `{ id, value }`；取消是 `null` |
-| `closed` | `id` | 使用者關掉網站時 |
-| `end` | `id`、`value` | 看完網站，關掉它 |
-
-```json
-{ "op": "prompt", "action": "ask", "kind": "form", "title": "密碼", "fields": [ { "name": "password", "title": "密碼", "type": "secret" } ] }
-{ "op": "prompt", "action": "ask", "kind": "files", "files": [ { "name": "a.mkv", "size": 1000 }, { "name": "b.mkv" } ] }
-```
-
-上架時別人要能編出一模一樣的檔案，見[要編譯的插件](publish.md#要編譯的插件)。
+全部都要經過[防火牆](permissions.md#防火牆)。`wasi:sockets` 只照插件的規則；守護進程替任務連線時用 `http.fetch`，給它 `task`。

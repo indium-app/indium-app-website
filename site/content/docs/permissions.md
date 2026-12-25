@@ -11,14 +11,14 @@ description: 每一個權限、網頁的權限、防火牆的規則。
 
 | 權限 | 型別 | |
 |---|---|---|
-| `network` | `string[]` | [`fetch`](fetch.md)、[子任務](subtasks.md)、[FFmpeg](media.md) 能連的主機。`*.example.com` 包含 `example.com`，`*` 是全部 |
+| `network` | `string[]` | [`fetch`](fetch.md)、[`indium.net`](net.md)、[子任務](subtasks.md)、[FFmpeg](media.md) 能連的主機。`*.example.com` 包含 `example.com`，`*` 是全部 |
 | `firewall` | [`FirewallRules`](#防火牆) | 要指定埠、IP 範圍，或擋掉一部分時 |
-| `sockets` | `string[]` | `tcp`、`udp`、`listen`。[Linux 程式](linux.md)的 socket。不寫是 `tcp` 和 `udp` |
+| `sockets` | `string[]` | 底層連線：`tcp`、`udp`，讓別人連進來是 `listen`。[`indium.net`](net.md)、[WASM](wasm.md#連線) 和 [Linux 程式](linux.md)都要 |
 | `web` | [`WebPermissions`](#web) | 瀏覽器和網頁 |
 | `tasks` | `boolean` | [`indium.tasks`](tasks.md) |
 | `engines` | `string[]` | 能把任務交給哪些插件的 Task |
 | `storage` | `boolean` | [`indium.storage`](storage.md) |
-| `cookies` | `'none' \| 'managed' \| 'read'` | [登入](accounts.md)。`managed` 用得到但看不到內容；`read` 給移植來的擴充和腳本用 |
+| `cookies` | `'none' \| 'managed' \| 'read'` | [登入](accounts.md)。`managed` 用得到但看不到內容；`read` 看得到。`managed` 加上 `sockets` [也看得到](accounts.md#read) |
 
 `network` 列真的要連的主機，包括 [`onAdd`](engine.md#onadd) 回傳的、子任務抓的檔案。UI 用 [`tasks.create`](tasks.md#create) 交給其他引擎下載的不用寫。
 

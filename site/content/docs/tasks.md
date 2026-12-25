@@ -7,7 +7,7 @@ description: 提出任務、列出自己的任務、管理建立的任務。
 
 | | |
 |---|---|
-| 可用 | UI、JS 的守護進程 |
+| 可用 | UI、守護進程 |
 | 權限 | [`tasks`](permissions.md) |
 
 {{summary}}

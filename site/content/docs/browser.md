@@ -7,8 +7,8 @@ description: 插件的瀏覽器：分頁、工具列、錄製。
 
 | | |
 |---|---|
-| 可用 | UI |
-| 宣告 | [`operation.browser`](manifest.md#browser)，或[網址的畫面](manifest.md#page) |
+| 可用 | UI、守護進程 |
+| 宣告 | [`browser`](manifest.md#browser)，或[網址的畫面](manifest.md#page) |
 | 權限 | [`web`](permissions.md#web) |
 
 網址列、分頁、下載數由 Indium 做。分頁的動靜見[事件](events.md)。

@@ -23,7 +23,7 @@ fetch(input: string | URL | Request, init?: FetchOptions): Promise<Response>
 
 **錯誤** `TypeError`：沒有權限連那個主機；連線失敗；重新導向太多次；回應超過 64 MB。`signal` 中止時丟出 `AbortError`。
 
-回應收完才交給程式。大檔案用[子任務](subtasks.md)。
+回應收完才交給程式。大檔案用[子任務](subtasks.md)。HTTP 以外的用 [`indium.net`](net.md)。
 
 ```js
 const response = await fetch('https://photos.example/api/me', { credentials: 'jar' });

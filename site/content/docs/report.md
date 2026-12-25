@@ -43,7 +43,7 @@ indium.files(files: FileReport[]): void
 
 | 屬性 | 型別 | |
 |---|---|---|
-| `path` | `string` | 任務資料夾裡的位置 |
+| `path` | `string` | 任務資料夾裡的位置，照磁碟上的名稱寫 |
 | `size` | `number` | 確定才寫 |
 | `received` | `number` | |
 | `ready` | `number \| [number, number][]` | 已經能讀的部分：從頭算起的長度，或好幾段 `[開始, 結束]`。寫了就能邊下邊播 |

@@ -8,9 +8,9 @@ description: 登入網站、檢查登入、切換帳號。
 | | |
 |---|---|
 | 可用 | 全部 |
-| 權限 | [`cookies`](permissions.md)：`managed` |
+| 權限 | [`cookies`](permissions.md)：`managed`、`read` |
 
-使用者在 Indium 的登入視窗登入，程式用得到登入，看不到密碼和 cookie。
+使用者在 Indium 的登入視窗登入，程式用得到登入，看不到密碼。看不看得到 cookie，要看[權限](#read)。
 
 {{summary}}
 
@@ -72,6 +72,23 @@ indium.jar.has(host: string, name: string): Promise<boolean>
 ```js
 if (!(await indium.jar.has('photos.example', 'session'))) return indium.needsLogin('site', '這本相簿只有會員能看');
 ```
+
+## `read()`
+
+```ts
+indium.jar.read(url: string): Promise<{ name, value, domain, path, secure, httpOnly, expires }[]>
+```
+
+會送給這個網址的 cookie。`expires` 是秒數，瀏覽器關掉就失效的是 `null`。
+
+| 插件宣告 | |
+|---|---|
+| 只有 `cookies: "managed"` | 用得到登入，看不到 cookie |
+| 只有 `sockets` | 沒有登入 |
+| `cookies: "managed"` 和 `sockets` | 看得到。自己能連線的程式，App 管不到它送出什麼，所以安裝時會告訴使用者「讀取登入資料」 |
+| `cookies: "read"` | 看得到 |
+
+`sockets` 寫在哪一區都算。只看得到[這一區宣告的網站](permissions.md)，其他的丟出 `NotAllowedError`。
 
 ## `clear()`
 

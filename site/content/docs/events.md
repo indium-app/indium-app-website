@@ -13,7 +13,7 @@ indium.on(event: string, fn: (e: object) => any): void
 
 | | |
 |---|---|
-| 可用 | UI。`settings` 全部都有，`task` 還有守護進程 |
+| 可用 | UI、守護進程。`settings` 全部都有 |
 
 `task` 和 `settings` 只送給正在跑的程式。其他事件會啟動 UI 的程式。每個事件都有 `type`，就是事件的名稱。
 

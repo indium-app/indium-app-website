@@ -82,7 +82,7 @@ UI。
 |---|---|---|
 | `id`、`title` | `string` | |
 | `entry` | `string` | 插件裡的 HTML。用 [`/api/…`](operation.md#onrequest) 找程式 |
-| `url` | `string` | 一個網站，代替 `entry`。沒有網址列和分頁。只有 `operation` 可以用，不能和 `browser` 一起寫 |
+| `url` | `string` | 一個網站，代替 `entry`。沒有網址列和分頁。不能和 `browser` 一起寫 |
 
 `url` 的畫面，下載、腳本、[事件](events.md)都和瀏覽器一樣。連到 `web.navigate` 以外的網站時，問使用者要不要用系統的瀏覽器打開。
 
@@ -148,18 +148,20 @@ Task。
 
 | 欄位 | 型別 | |
 |---|---|---|
-| `env` | `'js' \| 'linux'` | 預設 `js` |
+| `env` | `'js' \| 'wasm' \| 'linux'` | 預設 `js` |
 | `entry` | `string` | 程式的檔名 |
 | `permissions` | [`Permissions`](permissions.md) | |
 | `accepts`、`parameters`、`newTask` | | 和 [`engine`](#engine) 的一樣。`parameters` 一定要有 `firewall` |
-| `pages` | [`Page[]`](#page) | 畫面 |
+| `pages`、`browser`、`scripts` | | 和 [`operation`](#operation) 的一樣 |
 
 [`linux`](linux.md) 的欄位：
 
 | 欄位 | 型別 | |
 |---|---|---|
 | `image` | `string` | 目前只有 `alpine:3.22.8`，第一次用到時下載 |
-| `overlay` | `string` | 插件裡的 zip，蓋在映像上面。程式放在這裡，要有執行權限 |
+| `overlay` | `string` | 插件裡的 zip 或 tar，蓋在映像上面。程式放在這裡，要有執行權限。資料夾不能和映像裡的連結同名 |
+| `volumes` | `string[]` | [更新之後還留著](linux.md#檔案)的資料夾，寫完整路徑。不能是 `/`，也不能在 `/indium`、`/proc`、`/sys`、`/dev`、`/tmp` 下面 |
 | `init`、`args` | `string`、`string[]` | 要跑的程式和參數 |
-| `port` | `number` | 程式[聽的埠](linux.md#連線) |
+| `port` | `number` | 程式[聽的 vsock 埠](linux.md#連線) |
+| `devices` | `string[]` | `video`：[影片編解碼](linux.md#影片編解碼) |
 | `ui` | `object` | `serve: "runtime"`：畫面也由程式回答；`start` 是第一頁 |

@@ -5,7 +5,7 @@ description: 插件的組成、每個模組，和它們在哪裡可以用。
 ---
 # Indium 插件 API
 
-插件是一個資料夾：[`plugin.json`](manifest.md)，加上它的程式。程式分四區，各寫各的，需要哪個寫哪個。
+插件是一個資料夾：[`plugin.json`](manifest.md)，加上它的程式。程式分四區，各寫各的，需要哪個寫哪個。它們怎麼配合見[架構](architecture.md)。
 
 | 區 | `plugin.json` | 用途 |
 |---|---|---|
@@ -31,9 +31,9 @@ description: 插件的組成、每個模組，和它們在哪裡可以用。
 | 模組 | UI | Task | [守護進程](daemon.md) | 權限 |
 |---|---|---|---|---|
 | [`indium.operation`](operation.md) | ✓ | | ✓ | |
-| [`indium.tasks`](tasks.md) | ✓ | | ✓（JS） | `tasks` |
-| [`indium.browser`](browser.md) | ✓ | | | `web` |
-| [`indium.on`](events.md) | ✓ | `settings` | `settings`、`task` | |
+| [`indium.tasks`](tasks.md) | ✓ | | ✓ | `tasks` |
+| [`indium.browser`](browser.md) | ✓ | | ✓ | `web` |
+| [`indium.on`](events.md) | ✓ | `settings` | ✓ | |
 | [`indium.engine`](engine.md) | | ✓ | ✓ | |
 | [`indium.progress`、`files`、`state`、`save`、`setFileName`](report.md) | | ✓ | `task(id)` | |
 | [`indium.create`](subtasks.md) | | ✓ | `task(id)` | `network` |
@@ -45,6 +45,7 @@ description: 插件的組成、每個模組，和它們在哪裡可以用。
 | [`indium.jar`](accounts.md) | ✓ | ✓ | ✓ | `cookies` |
 | [`indium.texts`、`language`、`languages`](locales.md) | ✓ | ✓ | ✓ | |
 | [`fetch`](fetch.md) | ✓ | ✓ | ✓ | `network` |
+| [`indium.net`](net.md) | ✓ | ✓ | ✓ | `sockets` |
 | [`indium.storage`](storage.md) | ✓ | ✓ | ✓ | `storage` |
 | [`indium.daemon`、`indium.task`](daemon.md) | | | ✓ | |
 
@@ -70,7 +71,7 @@ description: 插件的組成、每個模組，和它們在哪裡可以用。
 
 | 原始碼 | |
 |---|---|
-| `App/BuiltinPlugins/web-media` | 瀏覽器：找影片、判斷下載、錄製 |
+| `App/PreinstalledPlugins/web-media` | 瀏覽器：找影片、判斷下載、錄製 |
 | `Samples/indium-plugin-ipfs` | JS 守護進程 |
-| `Samples/indium-plugin-unpack` | Go 寫的 WASM Task |
+| `Samples/indium-plugin-unpack` | Rust 寫的 WASM Task |
 | `Samples/indium-plugin-linux-fetch` | Go 寫的 Linux 守護進程 |

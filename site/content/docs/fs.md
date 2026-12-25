@@ -11,6 +11,8 @@ description: 讀寫任務資料夾裡的檔案。
 
 都是同步的。路徑從資料夾算起，超出資料夾丟出 `TypeError`。寫入時自動建立中間的資料夾。
 
+[檔名](#檔名)在 App 裡和磁碟上一模一樣。磁碟放不下的名稱會丟出 `TypeError`，不會幫你改名。
+
 {{summary}}
 
 ## `readText()`
@@ -100,3 +102,45 @@ indium.fs.remove(path: string): void
 ```
 
 刪除檔案或資料夾。不存在也不會有錯誤。
+
+## `info()`
+
+```ts
+indium.fs.info(): {
+  type: string
+  mode: 'direct'
+  caseSensitive: boolean
+  normalized: boolean
+  names: 'utf8'
+  forbidden: string
+  reserved: boolean
+  maxName: number
+  maxFile?: number
+  sparse: boolean
+  permissions: boolean
+}
+```
+
+資料夾所在的磁碟能放什麼。使用者可以把下載放到外接硬碟，所以每個任務可能不同。
+
+| | |
+|---|---|
+| `type` | 檔案系統，例如 `apfs`、`exfat`。給人看的 |
+| `mode` | `direct`：名稱裡外一樣，放不下就拒絕 |
+| `caseSensitive` | `A` 和 `a` 是不同的檔案 |
+| `normalized` | 帶重音的字有兩種編碼，都算同一個名稱 |
+| `forbidden` | 除了 `/` 以外，名稱不能有的字元 |
+| `reserved` | 名稱不能以 `.` 或空白結尾，也不能是 `CON`、`NUL` 這類 Windows 的裝置名稱 |
+| `maxName` | 名稱最長幾個 UTF-16 單位 |
+| `maxFile` | 一個檔案最多幾個位元組。沒有這一項是沒有限制 |
+| `sparse` | 檔案裡的空洞不佔空間 |
+| `permissions` | 記得住權限 |
+
+## 檔名
+
+| 磁碟 | 不能有的字元 | 其他 |
+|---|---|---|
+| iPhone、iPad 裡 | `:` | 不分大小寫 |
+| exFAT、FAT 等外接硬碟 | `"`、`*`、`:`、`<`、`>`、`?`、`\|`、`\` | 同上；`reserved`。FAT32 一個檔案最多 4 GB |
+
+名稱來自網頁或使用者時，先照 `info()` 換掉不能用的字元，再用換好的名稱寫檔、[回報](report.md#files)。

@@ -16,7 +16,7 @@
       "name": "store",
       "id": "official",
       "title": "\u5b98\u65b9\u63d2\u4ef6\u76ee\u9304",
-      "description": "App Store \u7248\u548c\u5b8c\u6574\u7248\u90fd\u80fd\u88dd\u7684\u63d2\u4ef6\u3002",
+      "description": "Indium SE \u548c\u5b8c\u6574\u7248\u90fd\u80fd\u88dd\u7684\u63d2\u4ef6\u3002",
       "accepts": ["build"],
       "publicKey": "96M0DV73VoCd3lxAZ/89P6w43pGkzJzRD1CeE4mTS5I=",
       "signingKeySecret": "MARKET_SIGNING_KEY_STORE",

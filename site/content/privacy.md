@@ -17,7 +17,7 @@ description: Indium 不收集任何資料。這一頁說明 App 什麼時候會�
 | 打開「插件」分頁（幾小時一次）、新增或更新插件 | `indium-app.github.io` 和 GitHub。完整版可以在「設定 → 更新源」刪除或停用它們，也會連到你自己新增的更新源 | 只是下載公開的檔案，不帶任何識別資料 |
 | 第一次用到 Linux 環境的插件 | `dl-cdn.alpinelinux.org` | 只是下載 Alpine Linux 的映像檔 |
 | BitTorrent（只有完整版） | tracker、DHT 和其他下載者 | BitTorrent 本身的運作方式：你的 IP 位址會讓其他下載者看到 |
-| App Store 版的解鎖 | Apple | 付款由 Apple 處理，我們看不到付款資料 |
+| Indium SE 的解鎖 | Apple | 付款由 Apple 處理，我們看不到付款資料 |
 
 GitHub 這類服務會看到你的 IP 位址，它們怎麼處理，要看它們自己的隱私權政策。
 
@@ -30,7 +30,7 @@ GitHub 這類服務會看到你的 IP 位址，它們怎麼處理，要看它們
 
 ## 存在你裝置上的東西
 
-- 下載的檔案在「檔案」App 的 Indium 資料夾，你可以隨時看、搬、刪除。
+- 下載的檔案在「檔案」App 的 Indium（或 Indium SE）資料夾，你可以隨時看、搬、刪除。
 - 任務清單、插件和它們的設定存在 App 裡。插件要你填的密碼和金鑰存在系統的鑰匙圈。
 - 內建瀏覽器和插件的登入（cookie）存在 App 裡。插件的設定頁可以清除。
 

@@ -171,7 +171,7 @@ mount("d_1a2b3c4d", "/mnt/movies", "indium", 0, NULL);
 
 ## 影片編解碼
 
-宣告 `"devices": ["video"]` 之後有兩個 V4L2 裝置，用手機的硬體編解碼：
+宣告 `"devices": ["video"]` 之後有兩個 V4L2 裝置，每個平台都有：
 
 | | 送進去 | 拿出來 |
 |---|---|---|
@@ -184,9 +184,8 @@ ffmpeg -c:v h264_v4l2m2m -i in.mp4 -c:v hevc_v4l2m2m -b:v 4M out.mp4
 
 - 介面是 Linux 的[有狀態解碼器](https://docs.kernel.org/userspace-api/media/v4l/dev-decoder.html)和[編碼器](https://docs.kernel.org/userspace-api/media/v4l/dev-encoder.html)，用多平面的格式和 `V4L2_MEMORY_MMAP`。
 - 每個緩衝區放一格畫面的壓縮資料。
-- 硬體不支援的格式，或 App 在背景用不到硬體時，自動改用軟體。
+- 有硬體時用硬體。硬體不支援的格式、App 在背景用不到硬體時，或平台沒有硬體編解碼時，自動改用軟體。
 - 同時最多開 8 個，超過時 `open` 得到 `EBUSY`。
-- 沒有編解碼器的平台沒有這兩個檔案，請改用自己的軟體編解碼。
 
 ## 加密
 

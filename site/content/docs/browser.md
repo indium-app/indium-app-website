@@ -70,21 +70,25 @@ indium.browser.closePanel(): Promise<void>
 
 關掉面板。
 
+## `detect()`
+
+```ts
+indium.browser.detect(kind: 'fullscreen', on?: boolean): Promise<boolean | null>
+```
+
+開關全螢幕偵測，回傳現在的值。不寫 `on` 只回傳。app 會記住；還沒設定過是 `null`。
+
+打開後，影片要進全螢幕時送 [`fullscreen`](events.md#fullscreen) 事件，不管它播的是什麼。要宣告 `web.sniff` 的 `fullscreen`。改變時目前的網頁會重新載入。
+
 ## `record()`
 
 ```ts
-indium.browser.record(kind: 'mse', on?: boolean | 'fullscreen'): Promise<boolean | 'fullscreen' | null>
+indium.browser.record(kind: 'mse', on?: boolean): Promise<boolean | null>
 ```
 
-設定什麼時候送 [`mediaSource`](events.md#mediasource) 事件，回傳現在的值。不寫 `on` 只回傳。app 會記住；還沒設定過是 `null`。
+開關 MSE 錄製，回傳現在的值。不寫 `on` 只回傳。app 會記住；還沒設定過是 `null`。
 
-| `on` | |
-|---|---|
-| `false` | 不送 |
-| `true` | 網頁要用 MSE 播放時。回答之前影片不會播 |
-| `'fullscreen'` | 用 MSE 播放的影片進全螢幕時。之前照常播放 |
-
-要宣告 `web.sniff` 的 `mse`。改變時目前的網頁會重新載入。只支援 MP4 分段，不支援 DRM。
+打開後，網頁要用 MSE 播放時送 [`mediaSource`](events.md#mediasource) 事件，回答之前影片不會播。要宣告 `web.sniff` 的 `mse`。改變時目前的網頁會重新載入。只支援 MP4 分段，不支援 DRM。
 
 ## `backgroundRoute()`
 
@@ -137,6 +141,7 @@ await tab.evaluate((selector) => document.querySelector(selector).click(), '#nex
 | `media` | `'hls' \| 'dash' \| 'video' \| 'audio'` | |
 | `url` | `string` | |
 | `response` | `{ type?: string; size?: number }` | |
+| `playing` | `boolean` | 網頁正在播它。只有 `requests()` 有，要宣告 `web.sniff` 的 `fullscreen` |
 
 ## 範例
 

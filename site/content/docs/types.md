@@ -83,7 +83,7 @@ indium.engine.onAdd(async ({ file }) => {
 | `builtin/hls` | `.m3u8` 和 `.mpd`，存成 MP4 | 會繼續 |
 | `builtin/libcurl` | 有 `proxy`、`fingerprint` 或 `skipVerify` 的請求，可以好幾個 | |
 | `builtin/libtorrent`、`builtin/ed2k` | BT；ed2k，可以好幾個。只有完整版有 | |
-| `builtin/webmse` | 網頁用 MSE 播放的影片。只收 [`mediaSource`](events.md#mediasource) 的 `ref`，不用寫 `engine` | |
+| `builtin/webmse` | 網頁用 MSE 播放的影片。只收 [`fullscreen`](events.md#fullscreen) 和 [`mediaSource`](events.md#mediasource) 的 `ref`，不用寫 `engine` | |
 | `self` | 插件自己的 [Task](engine.md) | |
 | 插件的 id | 那個插件的 Task。要宣告 [`engines`](permissions.md)，登入不會交過去 | |
 
@@ -122,7 +122,7 @@ indium.engine.onAdd(async ({ file }) => {
 
 | 來源 | 有效 |
 |---|---|
-| [`download`](events.md#download)、[`mediaSource`](events.md#mediasource) 事件 | 一次，處理函式結束前；`download` 是 5 秒內 |
+| [`download`](events.md#download)、[`fullscreen`](events.md#fullscreen)、[`mediaSource`](events.md#mediasource) 事件 | 一次，處理函式結束前；`download` 是 5 秒內 |
 | [`sniff`](events.md#sniff) 事件、[`Tab.requests()`](browser.md#tab) | 分頁關掉前 |
 | [`PageEvent`](web.md#pageevent) | 一次，處理函式結束前 |
 

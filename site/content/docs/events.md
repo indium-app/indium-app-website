@@ -141,9 +141,36 @@ indium.on('sniff', async (e) => {
 });
 ```
 
+## `fullscreen`
+
+影片要進全螢幕，[偵測](browser.md#detect)打開時才送。影片會停下來等。
+
+| 屬性 | 型別 | |
+|---|---|---|
+| `ref` | `string` | [代號](types.md#代號) |
+| `media` | `'hls' \| 'dash' \| 'video' \| 'audio' \| 'mse'` | |
+| `url` | `string \| null` | 影片的網址。MSE 和網頁自己做的檔案（`blob:`）是 `null` |
+| `title` | `string` | 網頁的標題 |
+| `response` | `{ type?: string; size?: number }` | |
+| `duration` | `number \| null` | 影片長度，秒。直播的不準 |
+| `currentTime` | `number \| null` | 播到哪裡，秒 |
+| `tab` | [`Tab`](browser.md#tab) | |
+
+用 `ref` 呼叫 `tasks.create`，使用者同意就下載這個影片，影片停在原地。取消、或沒有建立任務，就進全螢幕。
+
+`mse` 的會從目前位置接手，分頁[變成任務的](types.md#分頁)；`options` 可以寫範圍和連播，看 [`builtin/webmse` 的選項](types.md#內建引擎的選項)。
+
+攝影機、視訊通話和 DRM 的影片不送，直接進全螢幕。
+
+```js
+indium.on('fullscreen', async (e) => {
+  await indium.tasks.create({ files: [{ ref: e.ref, name: `${e.title}.mp4` }] });
+});
+```
+
 ## `mediaSource`
 
-網頁要用 MSE 播放，或這樣播放的影片要進全螢幕，看[錄製](browser.md#record)的設定。
+網頁要用 MSE 播放，[錄製](browser.md#record)打開時才送。
 
 | 屬性 | 型別 | |
 |---|---|---|
@@ -151,10 +178,8 @@ indium.on('sniff', async (e) => {
 | `title` | `string` | |
 | `url` | `string \| null` | |
 | `tab` | [`Tab`](browser.md#tab) | |
-| `duration` | `number \| null` | 影片長度，秒。還沒開始播是 `null`；直播的不準 |
-| `currentTime` | `number \| null` | 播到哪裡，秒 |
 
-用 `ref` 呼叫 `tasks.create` 就開始錄，分頁[變成任務的](types.md#分頁)。影片會等使用者回答；取消就照原本的方式播，或進全螢幕。錄製中不要換頁。
+用 `ref` 呼叫 `tasks.create` 就開始錄，分頁[變成任務的](types.md#分頁)。影片會等使用者回答；取消就照原本的方式播。錄製中不要換頁。
 
 `options` 可以寫範圍和連播，看 [`builtin/webmse` 的選項](types.md#內建引擎的選項)。
 

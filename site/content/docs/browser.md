@@ -78,7 +78,7 @@ indium.browser.detect(kind: 'fullscreen', on?: boolean): Promise<boolean | null>
 
 開關全螢幕偵測，回傳現在的值。不寫 `on` 只回傳。app 會記住；還沒設定過是 `null`。
 
-打開後，影片要進全螢幕時送 [`fullscreen`](events.md#fullscreen) 事件，不管它播的是什麼。要宣告 `web.sniff` 的 `fullscreen`。改變時目前的網頁會重新載入。
+打開後，影片要進全螢幕時送 [`fullscreen`](events.md#fullscreen) 事件，不管它播的是什麼。網站自己把播放器放大到整頁的不算。要宣告 `web.sniff` 的 `fullscreen`。改變時目前的網頁會重新載入。
 
 ## `record()`
 

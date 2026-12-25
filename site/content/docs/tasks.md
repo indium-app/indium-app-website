@@ -28,7 +28,7 @@ indium.tasks.create(options: CreateOptions): Promise<TaskHandle | null>
 | `name` | `string` | | 資料夾的名稱。只有一個檔案時是任務的標題，檔名寫在檔案的 `name` |
 | `folder` | `boolean` | 檔案超過一個 | 做成資料夾 |
 | `engine` | `string` | 由 Indium 選 | 整個任務的[引擎](types.md#引擎)。好幾個檔案時要能收 [`url[]`](manifest.md#parameters) |
-| `options` | `object` | | 給引擎的選項，就是它的 [`newTask`](settings.md#位置) |
+| `options` | `object` | | 給引擎的選項：插件的是它的 [`newTask`](settings.md#位置)，[內建的](types.md#內建引擎的選項) |
 | `origin` | `string` | | 來源網頁，相對的網址接在它後面 |
 | `request` | `string` | | 這次詢問的名稱，[`onAnswer`](#onanswer) 會交回來 |
 

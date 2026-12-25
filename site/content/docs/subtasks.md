@@ -28,7 +28,7 @@ indium.create(options: SubtaskOptions): Promise<Subtask>
 |---|---|---|---|
 | `files` | [`FileSpec[]`](types.md#filespec) | | 沒有 `name` 就用伺服器給的。網址要完整 |
 | `engine` | `string` | `builtin/http`；有 `proxy`、`fingerprint`、`skipVerify` 時是 `builtin/libcurl` | `builtin/*`，或 `auto` 由 Indium 選 |
-| `options` | `object` | | 給引擎的選項 |
+| `options` | `object` | | [給引擎的選項](types.md#內建引擎的選項) |
 | `firewall` | [`FirewallRules`](permissions.md#防火牆) | | 比插件的規則再收緊 |
 
 **錯誤** `TypeError`：不是內建的引擎；沒有檔案；代號用過了；網頁做的檔案和別的檔案放在一起；子任務裡再建立子任務。

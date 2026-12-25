@@ -83,8 +83,38 @@ indium.engine.onAdd(async ({ file }) => {
 | `builtin/hls` | `.m3u8` 和 `.mpd`，存成 MP4 | 會繼續 |
 | `builtin/libcurl` | 有 `proxy`、`fingerprint` 或 `skipVerify` 的請求，可以好幾個 | |
 | `builtin/libtorrent`、`builtin/ed2k` | BT；ed2k，可以好幾個。只有完整版有 | |
+| `builtin/webmse` | 網頁用 MSE 播放的影片。只收 [`mediaSource`](events.md#mediasource) 的 `ref`，不用寫 `engine` | |
 | `self` | 插件自己的 [Task](engine.md) | |
 | 插件的 id | 那個插件的 Task。要宣告 [`engines`](permissions.md)，登入不會交過去 | |
+
+### 內建引擎的選項
+
+寫在 [`tasks.create`](tasks.md#create) 或 [`indium.create`](subtasks.md#create) 的 `options`。沒列出的引擎沒有選項。
+
+`builtin/webmse`：
+
+| 選項 | 型別 | 預設 | |
+|---|---|---|---|
+| `from` | `number \| string` | 自動 | 開始，秒或 `'1:02:03'`。自動：兩小時以內從頭；更長的，從目前位置前 10 分鐘 |
+| `to` | `number \| string` | 播完 | 結束 |
+| `next` | `number \| string` | `4` | 播完後等幾秒，網頁接著播的也下載。`0` 不等，`-1` 或 `'inf'` 一直等 |
+
+範圍只用在一分鐘以上的影片，不用在廣告。網站給不了那麼前面的，就從它給得出的最早的地方開始；直播寫 `0` 就是這樣。
+
+`builtin/hls`：
+
+| 選項 | 型別 | 預設 | |
+|---|---|---|---|
+| `height` | `number` | 最高 | 畫面高度的上限，例如 `720`。每種都超過時用最低的 |
+
+`builtin/libtorrent`：
+
+| 選項 | 型別 | 預設 | |
+|---|---|---|---|
+| `downloadLimit`、`uploadLimit` | `number` | `0` | KB/s，`0` 不限 |
+| `sequential` | `boolean` | `false` | 照順序下載 |
+| `seeding` | `'default' \| 'on' \| 'off'` | `'default'`；子任務是 `'off'` | 完成後做種。`'default'` 照設定 |
+| `trackers` | `string` | | 多加的 tracker，用空白、逗號或換行分開，最多 50 個 |
 
 ## 代號
 

@@ -67,7 +67,7 @@ indium.web.pages(): Promise<Page[]>
 | `state()` | `Promise<Page>` | 最新的狀態 |
 | `evaluate(script, arg?)` | `Promise<any>` | 和 [`Tab`](browser.md#tab) 的一樣 |
 | `addScript(script, { runAt? }?)` | `Promise<void>` | 之後每次換頁都執行。`runAt` 是 `'start'`（預設，網頁的程式之前）或 `'end'`。裡面可以用 `host.post(data)` |
-| `record('mse', on?)` | `Promise<void>` | 網頁要用 MSE 播放時送 `mediaSource`。下一次載入開始生效。要宣告 `web.sniff` 的 `mse` |
+| `record('mse', on?)` | `Promise<void>` | `true`（預設）或 `false`。網頁要用 MSE 播放時送 `mediaSource`。下一次載入開始生效。要宣告 `web.sniff` 的 `mse` |
 | `close()` | `Promise<void>` | |
 
 網頁關掉後，丟出 `InvalidStateError`。

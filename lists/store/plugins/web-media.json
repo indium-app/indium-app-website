@@ -1,6 +1,6 @@
 {
   "authorKey" : "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIB7GexMWcvkp2f8GTvtlPYPjAqhfkamGDYKOlxRECBpa",
-  "commit" : "26952340f000fd630e0e8053d1a79e5b31d745d0",
+  "commit" : "1d792d934f58a936a0c273751797918e20b3a3cf",
   "path" : "App/PreinstalledPlugins/web-media",
   "repo" : "https://github.com/HuJK/indium-download-manager"
 }

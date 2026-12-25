@@ -1,37 +1,84 @@
 ---
 title: Linux
 nav: Linux
-description: Linux 程式寫的守護進程：環境變數、連線、防火牆。
+description: env: "linux"。arm64 的 Linux 容器，跑你的程式或現成的程式。
 ---
 # Linux
 
 | | |
 |---|---|
-| 可用 | [守護進程](daemon.md) |
-| 宣告 | [`runtime.env: "linux"`](manifest.md#runtime) |
-| 程式 | `linux/arm64`。Go：`CGO_ENABLED=0 GOOS=linux GOARCH=arm64` |
-| 函式 | [介面](interface.md) |
+| 可以寫 | [守護進程](daemon.md) |
+| 宣告 | [`runtime`](manifest.md#runtime)：`image`、`overlay`、`init`、`port` |
+| 程式 | `linux/arm64` |
+| 紀錄 | stdout、stderr、`log.write` |
 | 背景 | App 要開著 |
 
-Indium 在 App 裡模擬 arm64 的 Linux，每個插件一個容器。比 JS 和 WASM 慢。
+App 裡模擬 arm64 的 Linux，每個插件一個容器。比 JS 和 WASM 慢。
 
-```json
-"type": "daemon",
-"runtime": {
-  "env": "linux",
-  "accepts": { "schemes": ["mfetch"] },
-  "image": "alpine:3.22.8",
-  "overlay": "overlay.zip",
-  "init": "/opt/my-tool/daemon",
-  "args": [],
-  "port": 7310,
-  "ui": { "serve": "runtime", "start": "/" },
-  "parameters": ["firewall"],
-  "permissions": { "network": ["*"], "sockets": ["tcp"] }
-}
+## 接上 App
+
+1. 把程式放進 `overlay`，一個 zip 或 tar，蓋在 `image` 上面。
+2. App 啟動容器，執行 `init`。
+3. 你的程式用 `AF_VSOCK` [聽 `$INDIUM_PORT`](#連線)。App 連進來。
+4. 之後兩邊在這條連線上[一行送一個 JSON](#格式)：App 呼叫你的 [`engine.*`、`daemon.*`](runtime.md#app-呼叫你的)，你呼叫 App 的[函式](runtime.md#你的程式呼叫的)。
+
+要包現成的程式，寫一支小程式做第 3、4 步，由它啟動現成的那支。
+
+## 範例
+
+和[第一個插件](start.md)一樣，用 Go 寫：
+
+{{file examples/hello-linux/plugin.json}}
+
+{{file examples/hello-linux/go.mod}}
+
+{{file examples/hello-linux/main.go}}
+
+```sh
+go mod tidy
+CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o opt/hello .
+zip -r overlay.zip opt
 ```
 
-完整的例子是 `Samples/indium-plugin-linux-fetch`。
+大一點的例子是 `Samples/indium-plugin-linux-fetch`。
+
+## 連線
+
+用 `AF_VSOCK` 聽 `$INDIUM_PORT`，60 秒內要接受連線。
+
+```c
+struct sockaddr_vm at = { .svm_family = AF_VSOCK, .svm_cid = VMADDR_CID_ANY, .svm_port = atoi(getenv("INDIUM_PORT")) };
+int fd = socket(AF_VSOCK, SOCK_STREAM, 0);
+bind(fd, (struct sockaddr *)&at, sizeof at);
+listen(fd, 1);
+```
+
+- 只有 App 連得進來。埠是每個插件自己的，不會和別人衝突。
+- 不能反過來連到 App：`connect` 得到 `ECONNRESET`。
+- 要結束時斷線，同時送 `SIGTERM`，5 秒後強制結束。App 進背景時，`stop` 之後 2 秒斷線。
+
+## 格式
+
+每行一個 JSON，一行最多 32 MB。
+
+| `type` | 其他屬性 | |
+|---|---|---|
+| `hello` | `version` | App 送的第一行 |
+| `call` | `id`、`method`、`params` | 呼叫對方的[函式](runtime.md#介面)，兩邊都一樣 |
+| `reply` | `id`，`result` 或 `error` | 回答 `call` |
+
+- App 呼叫的 `engine.add`、`daemon.request` 一定要回答。其他的只有失敗時需要回答，`engine.start` 失敗就是任務失敗。
+- 程式呼叫時不寫 `id`，App 就不回答，適合 `report.*`。
+- 不認得的函式請略過。
+
+```json
+{ "type": "call", "id": 1, "method": "engine.start", "params": { "begin": { "task": "…", "folder": "/indium/tasks/…", "mark": 7, "descriptor": { } } } }
+{ "type": "call", "method": "report.progress", "params": { "task": "…", "progress": { "received": 10, "expected": 100 } } }
+{ "type": "call", "method": "report.state", "params": { "task": "…", "state": "completed" } }
+{ "type": "call", "id": 7, "method": "subtasks.create", "params": { "task": "…", "order": { "files": [ { "name": "a.iso", "request": { "url": "https://…" } } ] } } }
+{ "type": "reply", "id": 1, "result": { "files": { "files": [ { "name": "a.iso", "size": 100 } ] } } }
+{ "type": "reply", "id": 2, "error": { "name": "MessageError", "message": "找不到檔案" } }
+```
 
 ## 環境變數
 
@@ -40,13 +87,14 @@ Indium 在 App 裡模擬 arm64 的 Linux，每個插件一個容器。比 JS 和
 | `INDIUM_PORT` | 要聽的 vsock 埠，就是 `runtime.port` |
 | `INDIUM_DATA` | `/indium/data`，插件的資料夾 |
 | `INDIUM_TASKS` | `/indium/tasks`，在跑的任務各有一個 `<任務 id>` 資料夾 |
+| `INDIUM_SETTINGS` | `/indium/settings`，[設定](#設定)，每個一個檔案 |
 
 ## 檔案
 
 | | 更新插件或映像之後 | 檔名 |
 |---|---|---|
-| `/indium/data` | 留著 | [磁碟能放的](fs.md#檔名) |
-| `/indium/tasks/<任務 id>` | 屬於任務 | [磁碟能放的](fs.md#檔名) |
+| `/indium/data` | 留著 | [磁碟能放的](files.md#檔名) |
+| `/indium/tasks/<任務 id>` | 屬於任務 | [磁碟能放的](files.md#檔名) |
 | [`runtime.volumes`](manifest.md#runtime) 的資料夾 | 留著 | Linux 能用的都可以 |
 | 其他地方 | 清掉，回到映像加 `overlay` | Linux 能用的都可以 |
 
@@ -66,21 +114,35 @@ Indium 在 App 裡模擬 arm64 的 Linux，每個插件一個容器。比 JS 和
 | 名稱不是 UTF-8 | `EILSEQ` |
 | 名稱太長 | `ENAMETOOLONG` |
 | 檔案超過磁碟的上限 | `EFBIG` |
-| 建立連結、管線、裝置 | `EPERM` |
+| 建立連結、具名管線、裝置 | `EPERM` |
 
 磁碟的規則可以呼叫 `files.info`，也可以直接讀 `/sys/fs/indium/<major>:<minor>/`，編號是 `stat` 的 `st_dev`：
 
 | 檔案 | |
 |---|---|
 | `mode` | `direct`：名稱裡外一樣，放不下就拒絕。`escape`：Linux 能用的都可以 |
-| `type`、`forbidden`、`max_name` | 和 [`indium.fs.info()`](fs.md#info) 一樣 |
+| `type`、`forbidden`、`max_name` | 和 [`indium.fs.info()`](files.md#fsinfo) 一樣 |
 | `case_sensitive`、`normalized`、`reserved`、`sparse`、`permissions` | 同上，`1` 或 `0` |
 | `names` | `utf8` 或 `bytes` |
 | `max_file` | 同上，`0` 是沒有限制 |
 
+## 設定
+
+`/indium/settings/<名稱>` 是[設定](settings.md)的值，唯讀。不認得 `indium.wit` 的程式也能用：
+
+```sh
+exec my-tool --quality "$(cat "$INDIUM_SETTINGS/quality")"
+```
+
+- 內容就是值，後面沒有換行。數字和開關是 `1080`、`true`，清單是 JSON。
+- 使用者改了就換成新的，然後才送 `engine.settings`。讀到一半的程式讀完的是舊的。
+- 沒有值就沒有檔案。
+- `secret` 型的不在這裡，用 `context.settings` 拿。
+- 名稱有 `/` 的沒有檔案。
+
 ## 掛載
 
-使用者選的檔案和資料夾是 [handle](handle.md)，用它的 `id` 掛載，之後就是一般的檔案：
+使用者選的檔案和資料夾是 [handle](types.md#handle)，用它的 `id` 掛載，之後就是一般的檔案：
 
 ```sh
 mount -t indium d_1a2b3c4d /mnt/movies
@@ -105,45 +167,7 @@ mount("d_1a2b3c4d", "/mnt/movies", "indium", 0, NULL);
 | 那裡已經掛了 | `EBUSY` |
 | 其他類型的檔案系統，或不是 root | `EPERM` |
 | `umount` 時還有檔案開著 | `EBUSY` |
-| `umount` 的是 Indium 掛的 | `EPERM` |
-
-## 連線
-
-用 `AF_VSOCK` 聽 `$INDIUM_PORT`，60 秒內要接受連線。
-
-```c
-struct sockaddr_vm at = { .svm_family = AF_VSOCK, .svm_cid = VMADDR_CID_ANY, .svm_port = atoi(getenv("INDIUM_PORT")) };
-int fd = socket(AF_VSOCK, SOCK_STREAM, 0);
-bind(fd, (struct sockaddr *)&at, sizeof at);
-listen(fd, 1);
-```
-
-- 只有 Indium 連得進來。埠是每個插件自己的，不會和別人衝突。
-- 不能反過來連到 Indium：`connect` 得到 `ECONNRESET`。
-- 要結束時斷線，同時送 `SIGTERM`，5 秒後強制結束。App 進背景時，`stop` 之後 2 秒斷線。
-
-## 格式
-
-每行一個 JSON，一行最多 32 MB。
-
-| `type` | 其他屬性 | |
-|---|---|---|
-| `hello` | `version` | App 送的第一行 |
-| `call` | `id`、`method`、`params` | 呼叫對方的[函式](interface.md)，兩邊都一樣 |
-| `reply` | `id`，`result` 或 `error` | 回答 `call` |
-
-- App 呼叫的 `engine.add`、`daemon.request` 一定要回答。其他的只有失敗時需要回答，`engine.start` 失敗就是任務失敗。
-- 程式呼叫時不寫 `id`，App 就不回答，適合 `report.*`。
-- 不認得的函式請略過。
-
-```json
-{ "type": "call", "id": 1, "method": "engine.start", "params": { "begin": { "task": "…", "folder": "/indium/tasks/…", "mark": 7, "descriptor": { } } } }
-{ "type": "call", "method": "report.progress", "params": { "task": "…", "progress": { "received": 10, "expected": 100 } } }
-{ "type": "call", "method": "report.state", "params": { "task": "…", "state": "completed" } }
-{ "type": "call", "id": 7, "method": "subtasks.create", "params": { "task": "…", "order": { "files": [ { "name": "a.iso", "request": { "url": "https://…" } } ] } } }
-{ "type": "reply", "id": 1, "result": { "files": { "files": [ { "name": "a.iso", "size": 100 } ] } } }
-{ "type": "reply", "id": 2, "error": { "name": "MessageError", "message": "找不到檔案" } }
-```
+| `umount` 的是 App 掛的 | `EPERM` |
 
 ## 影片編解碼
 
@@ -172,7 +196,7 @@ CPU 的 AES、PMULL、SHA-1、SHA-2、SHA-512、CRC32 指令都能用，`AT_HWCA
 
 - 容器裡自己連自己都可以。其他的要宣告 `sockets`：`tcp`、`udp`；要讓別的裝置連進來，還要 `listen`。
 - 被擋的網域查不到，被擋的位址連線時得到 `EPERM`。
-- [任務的防火牆](daemon.md#任務的防火牆)由程式遵守：替任務開的每個 socket，連線前標上 `begin.mark`，Indium 就照那個任務的規則擋。做不到的要自己照 `descriptor.firewall` 擋。
+- [任務的防火牆](daemon.md#任務的防火牆)由程式遵守：替任務開的每個 socket，連線前標上 `begin.mark`，App 就照那個任務的規則擋。做不到的要自己照 `descriptor.firewall` 擋。
 
 ```c
 setsockopt(fd, SOL_SOCKET, SO_MARK, &mark, sizeof mark);

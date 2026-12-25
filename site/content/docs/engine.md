@@ -1,40 +1,55 @@
 ---
-title: indium.engine
-nav: `indium.engine`
-description: 要不要收一個網址、裡面有哪些檔案，和任務收到的消息。
+title: Task
+nav: Task
+description: 解析連結、下載。每個任務一份。
 ---
-# `indium.engine`
+# Task
+
+| 你拿到 | 你給 |
+|---|---|
+| 網址或檔案、選項 | 裡面有哪些檔案 |
+| 開始、改了選項、要停了 | 進度、檔案、結果 |
+| 子任務、網頁、播放位置的消息 | |
 
 | | |
 |---|---|
-| 可用 | Task、守護進程（除了 `onAdd`，每個事件多一個 `task`，是任務的 id） |
-| 宣告 | [`engine`](manifest.md#engine) 或 [`runtime`](manifest.md#runtime) |
+| 宣告 | [`engine`](manifest.md#engine) |
+| runtime | [`js`](js.md)、[`wasm`](wasm.md) |
+| 可以用 | [回報](report.md)、[子任務](subtasks.md)、[提問](prompt.md)、[背景網頁](web.md)、[資料](storage.md)、[網路](network.md)、[檔案](files.md)、[加速](media.md) |
 
-每個函式註冊一個處理函式。
-
-- 處理函式丟出錯誤，任務就失敗；[`MessageError`](runtime.md#messageerror) 照原文顯示。`onPage`、`onStop` 的錯誤只寫進紀錄。
-- 前一個結束才呼叫下一個，`onPage` 除外。不要在 `onStart` 裡等子任務完成。
-- 一個處理函式最久 60 秒，等使用者和 FFmpeg 的時間不算。`onAdd` 沒有限制。
+App 呼叫這些函式，你用 `indium.engine` 註冊。需要的才寫。[守護進程](daemon.md)也用這一組，每個事件多一個 `task`，是任務的 id。
 
 {{summary}}
+
+處理函式的規則：
+
+- 丟出錯誤，任務就失敗。[`MessageError`](js.md#messageerror) 照原文顯示。`onPage`、`onStop` 的錯誤只寫進紀錄。
+- 前一個結束才呼叫下一個，`onPage` 除外。不要在 `onStart` 裡等子任務完成。
+- 一個最久 60 秒，等使用者和 FFmpeg 的時間不算。`onAdd` 沒有限制。
 
 ## 生命週期
 
 `onAdd` 在任務建立之前，用另一個執行環境，回答完就結束。
 
-每個任務一個執行環境，任務結束時消失。**中間隨時可能被結束，之後再啟動**，例如 App 進背景。
+每個任務一個執行環境：
 
 1. 啟動，執行 `entry`，呼叫 `onStart`。
-2. 有消息時呼叫其他的處理函式。
+2. 有消息時呼叫其他的函式。
 3. 回報 `completed`、`failed` 或 `needsLogin`，或使用者暫停、刪除時結束。
 
-用 [`indium.save()`](report.md#save) 隨時留下進度。大檔案用[子任務](subtasks.md)抓：App 在背景時子任務會繼續，回到前景再啟動程式。啟動時已經完成的子任務只出現在 `start.children`，不會再送 `onChild`。
+**中間隨時可能被結束，之後再從第 1 步開始**，例如 App 進背景。所以：
 
-## `onAdd()`
+- 用 [`indium.save()`](report.md#save) 隨時留下進度，下次在 `start.saved`。
+- 大檔案用[子任務](subtasks.md)抓。App 在背景時子任務會繼續。
+- 啟動時已經完成的子任務只出現在 `start.children`，不會再送 `onChild`。
+
+## `engine.onAdd()`
 
 ```ts
 indium.engine.onAdd(fn: (request: AddRequest, options: object) => Answer): void
 ```
+
+{{called engine.add}}
 
 回答要不要收一個網址或檔案，裡面有哪些檔案。使用者貼上[認得](manifest.md#accepts)的連結、選了[認得](manifest.md#parameters)的檔案，或在新增下載視窗選了這個插件時呼叫，一次一行。
 
@@ -52,19 +67,19 @@ indium.engine.onAdd(fn: (request: AddRequest, options: object) => Answer): void
 | `null` | 不收，問下一個認得的插件 |
 | `true` | 照原樣收，下載的就是 `request`。沒有註冊 `onAdd` 也一樣 |
 | `{ name?, files }` | `files` 是[檔案](types.md#filespec)的清單，使用者可以勾選。只有一個檔案，又沒有 `name` 和 `path` 時，就是那個檔案；其他的做成叫 `name` 的資料夾 |
-| [`indium.needsLogin()`](accounts.md#needslogin) | 打開登入視窗，登入後再問一次 |
-| [`indium.needsSettings()`](accounts.md#needssettings) | 打開插件的設定頁 |
+| [`indium.needsLogin()`](storage.md#needslogin) | 打開登入視窗，登入後再問一次 |
+| [`indium.needsSettings()`](storage.md#needssettings) | 打開插件的設定頁 |
 
 **錯誤**
 
 | 丟出 | 結果 |
 |---|---|
-| [`MessageError`](runtime.md#messageerror) | 照原文顯示，不問別的插件 |
+| [`MessageError`](js.md#messageerror) | 照原文顯示，不問別的插件 |
 | 其他 | 問下一個一樣精確的插件，都失敗時顯示第一個錯誤 |
 
 **備註**
 
-- 可以連線、[開網頁](web.md)、[問使用者](prompt.md)。任務還不存在，不能用 [`indium.fs`](fs.md)、[回報](report.md)、[`indium.create`](subtasks.md)。
+- 可以連線、[開網頁](web.md)、[問使用者](prompt.md)。任務還不存在，不能用 [`indium.fs`](files.md)、[回報](report.md)、[`indium.create`](subtasks.md)。
 - 使用者關掉視窗時，程式就結束。
 - 檔案沒寫 `request` 時，就是傳進來的那個。
 - `onStart` 要用的資料寫在檔案的 `request` 和 `labels`，在 [`descriptor.requests`](types.md#taskdescriptor) 原樣拿到。
@@ -82,13 +97,15 @@ indium.engine.onAdd(async (request, options) => {
 });
 ```
 
-## `onStart()`
+## `engine.onStart()`
 
 ```ts
 indium.engine.onStart(fn: (start: StartEvent) => void): void
 ```
 
-任務開始、繼續，或程式重新啟動。沒有註冊時，Indium 把使用者選的檔案各開一個[子任務](subtasks.md)，加總進度和結果。
+{{called engine.start}}
+
+任務開始、繼續，或程式重新啟動。沒有註冊時，App 把使用者選的檔案各開一個[子任務](subtasks.md)，加總進度和結果。
 
 **參數** `StartEvent`
 
@@ -103,8 +120,8 @@ indium.engine.onStart(fn: (start: StartEvent) => void): void
 | `children` | [`Subtask[]`](subtasks.md#subtask) | 已經有的子任務 |
 | `pages` | [`Page[]`](web.md#page) | 已經有的網頁 |
 | `priority` | [`WantedFile[]`](#wantedfile) | 已經在播的檔案 |
-| `file` | [`PickedFile`](types.md#pickedfile)` \| null` | 使用者選的檔案 |
-| `choose` | `boolean` | 使用者沒等到清單就建立了任務，要自己選。拿到清單後呼叫 [`indium.prompt.files()`](prompt.md#files) |
+| `file` | [`PickedFile`](files.md#pickedfile)` \| null` | 使用者選的檔案 |
+| `choose` | `boolean` | 使用者沒等到清單就建立了任務，要自己選。拿到清單後呼叫 [`indium.prompt.files()`](prompt.md#promptfiles) |
 
 **範例**
 
@@ -117,19 +134,23 @@ indium.engine.onStart(async ({ descriptor, files, children }) => {
 });
 ```
 
-## `onUpdate()`
+## `engine.onUpdate()`
 
 ```ts
 indium.engine.onUpdate(fn: (update: { options: object } | { descriptor: TaskDescriptor }) => void): void
 ```
 
+{{called engine.update}}
+
 使用者改了 [`taskOptions`](settings.md#位置)，或任務的內容換了。沒在跑的任務不會收到，下次在 `start.descriptor` 裡。
 
-## `onChild()`
+## `engine.onChild()`
 
 ```ts
 indium.engine.onChild(fn: (event: { type: string; child: Subtask }) => void): void
 ```
+
+{{called engine.child}}
 
 [子任務](subtasks.md)有消息。
 
@@ -140,32 +161,38 @@ indium.engine.onChild(fn: (event: { type: string; child: Subtask }) => void): vo
 | `failed` | 失敗，原因在 `child.error` |
 | `state` | 其他的狀態改變，例如[要登入](subtasks.md#登入過期) |
 
-## `onPage()`
+## `engine.onPage()`
 
 ```ts
 indium.engine.onPage(fn: (event: PageEvent) => void): void
 ```
 
-任務的[網頁](web.md)有消息，見 [`PageEvent`](web.md#pageevent)。
+{{called engine.page}}
 
-## `onPriority()`
+任務的[背景網頁](web.md)有消息，見 [`PageEvent`](web.md#pageevent)。
+
+## `engine.onPriority()`
 
 ```ts
 indium.engine.onPriority(fn: (event: { files: WantedFile[] }) => void): void
 ```
+
+{{called engine.priority}}
 
 有人在播任務裡的檔案，說明先後順序。
 
 - 只影響先後，不影響結果。先抓這裡列的，再回來補其他的；還有缺就不能說完成。
 - 每次都是全部。這次沒列的就不急了，空的表示沒有人在播。
 - 沒有註冊時，檔案照原本的順序下載。
-- 子任務抓的檔案，位置和檔名跟任務的一樣時，由 Indium 處理。
+- 子任務抓的檔案，位置和檔名跟任務的一樣時，由 App 處理。
 
-## `onStop()`
+## `engine.onStop()`
 
 ```ts
 indium.engine.onStop(fn: (stop: { reason: 'pause' | 'background' | 'cancel' }) => void): void
 ```
+
+{{called engine.stop}}
 
 要停了。有 5 秒收尾，進背景時 2 秒。
 
@@ -179,7 +206,7 @@ indium.engine.onStop(fn: (stop: { reason: 'pause' | 'background' | 'cancel' }) =
 |---|---|---|
 | `url` | `string` | |
 | `method`、`headers`、`body`、`proxy`、`fingerprint`、`skipVerify` | | 和 [`RequestSpec`](types.md#requestspec) 一樣。只有 [`parameters`](manifest.md#parameters) 列的 |
-| `file` | [`PickedFile`](types.md#pickedfile) | 使用者選的檔案，代替 `url` 和其他的 |
+| `file` | [`PickedFile`](files.md#pickedfile) | 使用者選的檔案，代替 `url` 和其他的 |
 | `name` | `string?` | 網頁或插件給的檔名；檔案的名稱 |
 | `size` | `number?` | 位元組 |
 

@@ -1,49 +1,16 @@
 ---
-title: indium.texts
-nav: `indium.texts`
-description: 插件的翻譯，和使用者的語言。
+title: 多語言
+nav: 多語言
+description: 一種語言一個檔案：locales/<語言>.json。
 ---
 # 多語言
 
 | | |
 |---|---|
 | 可用 | 全部 |
-| 宣告 | `plugin.json` 的 `language`、`defaultLanguage`，和 `locales/<語言>.json` |
+| 宣告 | `language`、`defaultLanguage`，和 `locales/<語言>.json` |
 
-{{summary}}
-
-## `texts`
-
-```ts
-indium.texts: { [text: string]: string }
-```
-
-目前語言的句子，原文對譯文。原文的語言是空的。
-
-```js
-const t = (text) => indium.texts[text] ?? text;
-throw new MessageError(t('找不到這本相簿。'));
-```
-
-## `language`
-
-```ts
-indium.language: string | null
-```
-
-選到的語言。是原文，又沒有寫 `language` 時是 `null`。
-
-## `languages`
-
-```ts
-indium.languages: string[]
-```
-
-使用者的語言，喜歡的在前。插件自己的畫面用 `navigator.language`。
-
-## 語言檔
-
-語言用 BCP 47 的寫法，不限種類。`plugin.json` 用一種語言寫，其他的各放一個 `locales/<語言>.json`。
+`plugin.json` 用一種語言寫，其他的各放一個檔案。語言用 BCP 47 的寫法，不限種類。
 
 ```json
 { "name": "範例", "language": "zh-Hant", "defaultLanguage": "en" }
@@ -62,6 +29,8 @@ indium.languages: string[]
 }
 ```
 
+## 語言檔
+
 | 屬性 | |
 |---|---|
 | `name`、`summary`、`description` | |
@@ -78,3 +47,38 @@ indium.languages: string[]
 2. `defaultLanguage`。
 3. 英文。
 4. 原文。沒寫 `language` 的直接到這裡。
+
+## `texts`
+
+```ts
+indium.texts: { [text: string]: string }
+```
+
+{{call context.texts}}
+
+目前語言的句子，原文對譯文。原文的語言是空的。
+
+```js
+const t = (text) => indium.texts[text] ?? text;
+throw new MessageError(t('找不到這本相簿。'));
+```
+
+## `language`
+
+```ts
+indium.language: string | null
+```
+
+{{call context.language}}
+
+選到的語言。是原文，又沒有寫 `language` 時是 `null`。
+
+## `languages`
+
+```ts
+indium.languages: string[]
+```
+
+{{call context.languages}}
+
+使用者的語言，喜歡的在前。插件自己的畫面用 `navigator.language`。

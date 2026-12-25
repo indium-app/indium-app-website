@@ -1,24 +1,26 @@
 ---
-title: indium.web
-nav: `indium.web`
-description: 開使用者看不到的網頁、操作它、接收它給的檔案。
+title: 背景網頁
+nav: 背景網頁
+description: indium.web：開使用者看不到的網頁、操作它、接收它給的檔案。
 ---
-# `indium.web`
+# 背景網頁
 
 | | |
 |---|---|
 | 可用 | Task、UI、守護進程（任務的用 [`indium.task(id).web`](daemon.md#task)） |
 | 權限 | [`web.navigate`](permissions.md#web) |
 
-使用者看不到的網頁，和插件的瀏覽器用同一份登入。程式結束時跟著關。
+和插件的瀏覽器用同一份登入。程式結束時跟著關。要讓使用者看到，用 [`prompt.web()`](prompt.md#promptweb)。
 
 {{summary}}
 
-## `open()`
+## `web.open()`
 
 ```ts
 indium.web.open(options?: string | OpenOptions): Promise<Page>
 ```
+
+{{call web.open}}
 
 開一個網頁，載入完成才回來。
 
@@ -40,21 +42,25 @@ indium.web.open(options?: string | OpenOptions): Promise<Page>
 | `NetworkError` | 網頁載入失敗 |
 | `AbortError` | 換頁被擋下、變成下載，或網頁關了 |
 
-## `pages()`
+## `web.pages()`
 
 ```ts
 indium.web.pages(): Promise<Page[]>
 ```
 
+{{call web.pages}}
+
 目前全部的網頁。
 
 ## `Page`
+
+{{call page.navigate page.back page.forward page.reload page.stop page.state page.evaluate page.addScript page.record page.close}}
 
 網頁。屬性是拿到它時的狀態。
 
 | 屬性 | 型別 | |
 |---|---|---|
-| `kind`、`id`、`title` | `string` | `kind` 是 `page`，見 [handle](handle.md) |
+| `kind`、`id`、`title` | `string` | `kind` 是 `page`，見 [handle](types.md#handle) |
 | `url` | `string \| null` | |
 | `loading` | `boolean` | |
 | `given` | `boolean` | 瀏覽器[交來的分頁](types.md#分頁) |
@@ -74,7 +80,7 @@ indium.web.pages(): Promise<Page[]>
 
 ## `PageEvent`
 
-網頁的消息，送到 [`indium.engine.onPage`](engine.md#onpage)；UI 是 [`page`](events.md#page) 事件。每個都有 `type` 和 `page`。
+網頁的消息，送到 [`indium.engine.onPage`](engine.md#engineonpage)；UI 是 [`page`](ui.md#page) 事件。每個都有 `type` 和 `page`。
 
 | `type` | 其他屬性 | 什麼時候 |
 |---|---|---|

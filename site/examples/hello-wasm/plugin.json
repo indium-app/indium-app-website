@@ -1,0 +1,11 @@
+{
+  "id": "hello-wasm",
+  "name": "Hello (WASM)",
+  "version": "1.0.0",
+  "type": "task",
+  "engine": {
+    "env": "wasm",
+    "entry": "hello.wasm",
+    "accepts": { "schemes": ["hello"] }
+  }
+}

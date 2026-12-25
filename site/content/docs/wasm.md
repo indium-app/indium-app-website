@@ -1,76 +1,47 @@
 ---
 title: WASM
 nav: WASM
-description: WebAssembly 寫的 Task 和守護進程：編譯、檔案、連線。
+description: env: "wasm"。WASI 0.3 的 component，用 Rust、Go 或其他語言寫。
 ---
 # WASM
 
 | | |
 |---|---|
-| 可用 | Task、[守護進程](daemon.md) |
+| 可以寫 | [Task](engine.md)、[守護進程](daemon.md) |
 | 宣告 | `env: "wasm"`、`entry` |
-| 格式 | WASI 0.3 的 component，底下也可以用 0.2。Rust：`wasm32-wasip3`；[Go](#go)：`componentize-go` |
-| 函式 | [介面](interface.md) |
+| 格式 | WASI 0.3 的 component，底下也可以用 0.2 |
 | 記憶體 | 1 GB |
 | 紀錄 | stdout、stderr、`log.write` |
 
-```json
-"engine": {
-  "env": "wasm",
-  "entry": "unpack.wasm",
-  "permissions": { "network": ["files.example.com"] }
-}
-```
-
 iOS 上是直譯執行，比電腦慢很多。沒有執行緒。
 
-完整的例子是 `Samples/indium-plugin-unpack`。
+## 接上 App
 
-## 編譯
-
-1. 把 [`indium.wit`](https://github.com/HuJK/indium-download-manager/blob/main/Wasm/wit/indium.wit) 複製到 `wit/`。
+1. 把 [`indium.wit`](https://github.com/HuJK/indium-download-manager/blob/main/Wasm/wit/indium.wit) 複製到 `wit/`，用它產生型別。
 2. 選一個 world：Task 是 `task-program`，守護進程是 `daemon-program`。
-3. 編譯，把 `.wasm` 放進插件的資料夾。
+3. 寫出 world 要的[每一個函式](runtime.md#app-呼叫你的)，App 會呼叫它們。不需要的留空。
+4. 呼叫[匯入的函式](runtime.md#你的程式呼叫的)做事。
+5. 編譯，把 `.wasm` 放進插件的資料夾，檔名寫在 `entry`。
 
-```toml
-[lib]
-crate-type = ["cdylib"]
+## 範例
 
-[dependencies]
-wit-bindgen = { version = "0.64", features = ["async"] }
-```
+和[第一個插件](start.md)一樣，用 Rust 寫：
 
-```rust
-wit_bindgen::generate!({ world: "task-program", path: "wit", generate_all });
+{{file examples/hello-wasm/plugin.json}}
 
-use exports::indium::plugin::engine::*;
-use indium::plugin::report;
+{{file examples/hello-wasm/Cargo.toml}}
 
-struct Plugin;
-
-impl Guest for Plugin {
-    async fn add(_: Offer, _: Vec<(String, Any)>) -> Result<Answer, Error> {
-        Ok(Answer::AsIs)
-    }
-    async fn start(begin: Begin) -> Result<(), Error> {
-        std::fs::write(format!("{}/hello.txt", begin.folder), "hello").unwrap();
-        report::state(&begin.task, &report::TaskStatus::Completed);
-        Ok(())
-    }
-    // update、child、page、priority、stop、settings：不需要的留空
-}
-
-export!(Plugin);
-```
+{{file examples/hello-wasm/src/lib.rs}}
 
 ```sh
 rustup target add wasm32-wasip3
 cargo build --release --target wasm32-wasip3
+cp target/wasm32-wasip3/release/hello.wasm .
 ```
 
-world 裡的函式都要有。上架時別人要能編出一模一樣的檔案，見[要編譯的插件](publish.md#要編譯的插件)。
+大一點的例子是 `Samples/indium-plugin-unpack`。上架時別人要能編出一模一樣的檔案，見[要編譯的插件](publish.md#要編譯的插件)。
 
-### Go
+## Go
 
 用 [`componentize-go`](https://github.com/bytecodealliance/componentize-go)，要 Go 1.27.1 以上：
 
@@ -125,7 +96,7 @@ func Start(begin Begin) (out Done) {
 | `/task` | Task 的任務資料夾。`add` 時沒有 |
 | `/data` | 守護進程自己的資料夾，會留著 |
 | `/tasks/<任務 id>` | 守護進程的任務資料夾，任務在跑時才有 |
-| `/mnt/<handle 的 id>` | 掛載的 [handle](handle.md) |
+| `/mnt/<handle 的 id>` | 掛載的 [handle](types.md#handle) |
 
 `begin.folder` 就是任務資料夾的位置。
 
@@ -137,7 +108,7 @@ let at = files::mount(folder.id).await?;
 for entry in std::fs::read_dir(&at)? { … }
 ```
 
-磁碟[放不下的名稱](fs.md#檔名)得到 `invalid`，可以先用 `files.info` 查。不能建立連結，得到 `not-permitted`。
+磁碟[放不下的名稱](files.md#檔名)得到 `invalid`，可以先用 `files.info` 查。不能建立連結，得到 `not-permitted`。
 
 ## 加密
 
@@ -148,7 +119,7 @@ encrypt: func(cipher: cipher, data: list<u8>) -> result<list<u8>, error>;
 decrypt: func(cipher: cipher, data: list<u8>) -> result<list<u8>, error>;
 ```
 
-[介面](interface.md)的 `crypto`，由 App 用 CPU 的指令算。自己帶的實作是直譯執行，慢幾百倍。
+[介面](runtime.md)的 `crypto`，由 App 用 CPU 的指令算。自己帶的實作是直譯執行，慢幾百倍。
 
 | `cipher` | |
 |---|---|
@@ -171,7 +142,7 @@ let plain = decrypt(&cipher, &data)?;
 
 | | |
 |---|---|
-| `http.fetch` | 和 JS 的 [`fetch`](fetch.md) 一樣，有登入、代理和指紋 |
+| `http.fetch` | 和 JS 的 [`fetch`](network.md) 一樣，有登入、代理和指紋 |
 | `wasi:http` | 標準的 HTTP client，0.2 和 0.3 |
 | `wasi:sockets` | 底層連線，0.2 和 0.3，Rust 是 `std::net`。要宣告 [`sockets`](permissions.md) |
 | `wasi:tls@0.3.0-draft` | 在 socket 上由 App 做 TLS，程式只看到明文，憑證由系統判斷。這是 WASI 的草案，正式版出來會跟著換 |

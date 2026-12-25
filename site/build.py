@@ -23,7 +23,13 @@ GUIDES = {"CONTRIBUTING.md": "docs/publish", "README.md": "docs/directory", "STO
 
 # The site's own words, and the developer documentation in reading order.
 SITE_TEXTS = json.loads((CONTENT / "site.json").read_text(encoding="utf-8"))
-DOCS = SITE_TEXTS["docs"]
+# Groups with their pages; a list in between are the pages under the one before it.
+MENU = SITE_TEXTS["docs"]
+DOCS = [(group, [t for item in items for t in (item if isinstance(item, list) else [item])]) for group, items in MENU]
+
+# Under the signature of a function: its name in the interface of the other runtimes (Wasm/wit/indium.wit). `call`: the program
+# calls it; `called`: the app does. `{{calls}}` and `{{called}}` alone are the tables of all of them.
+CALL = re.compile(r"\{\{(call|called) ([^}]+)\}\}\s*$")
 
 
 # ---- Markdown: the part of it these pages use ----
@@ -63,9 +69,24 @@ class Page:
         return base if n == 0 else f"{base}-{n}"
 
 
+def calls(pages, kind):
+    """What the pages say with `{{call ...}}`: interface -> [(function, page, heading)]."""
+    found = {}
+    for target in (t for _, targets in DOCS for t in targets):
+        heading = ""
+        for line in pages[target].text.splitlines():
+            if m := re.match(r"#{2,4} +(.*)", line):
+                heading = m[1].strip()
+            elif (m := CALL.match(line)) and m[1] == kind:
+                for name in m[2].split():
+                    interface, function = name.split(".")
+                    found.setdefault(interface, []).append((function, target, heading))
+    return found
+
+
 class Markdown:
-    def __init__(self, page, resolve):
-        self.page, self.resolve = page, resolve
+    def __init__(self, page, resolve, pages):
+        self.page, self.resolve, self.pages = page, resolve, pages
 
     def inline(self, text):
         kept = []
@@ -114,7 +135,7 @@ class Markdown:
                     i += 1
                 if i < len(lines) and lines[i].startswith("```"):
                     i = next(j for j in range(i + 1, len(lines)) if lines[j].startswith("```")) + 1
-                while i < len(lines) and not lines[i].strip():
+                while i < len(lines) and (not lines[i].strip() or CALL.match(lines[i])):
                     i += 1
                 about = lines[i].strip() if i < len(lines) and not re.match(r"#|\||`{3}|\{\{|- ", lines[i]) else ""
                 about = about or ("" if "(" in m[1] else SITE_TEXTS["type"])
@@ -122,6 +143,55 @@ class Markdown:
             else:
                 i += 1
         return f'<div class="table summary"><table><tbody>{rows}</tbody></table></div>'
+
+    def link(self, target):
+        """A link of site.json: "docs/page#anchor"."""
+        path, _, anchor = target.partition("#")
+        return html.escape(self.resolve(self.pages[path].url + (f"#{anchor}" if anchor else "")))
+
+    def map(self):
+        """`{{map}}`: what a plugin is made of and what goes between it and the app, each a link (site.json, "map"). The places
+        ("at") are areas of the grid in site.css, which arranges them differently on a phone."""
+        def link(item, css, body, label=""):
+            label = f' aria-label="{html.escape(label)}"' if label else ""
+            return f'<a class="{css}" href="{self.link(item["to"])}" data-tip="{html.escape(item["tip"])}"{label}>{body}</a>'
+
+        def block(item, css="block"):
+            return link(item, css, f'<b>{self.inline(item["name"])}</b><span>{html.escape(item["about"])}</span>')
+
+        def edge(item):
+            ways = "".join(f'<span class="{way}"><b>{html.escape(item[way])}</b><i></i></span>' for way in ("in", "out") if way in item)
+            return link(item, f'edge at-{item["at"]}', ways, f'{names.get(item["at"], item["in"])}\uff1a{the["how"]}')
+
+        the, program = SITE_TEXTS["map"], SITE_TEXTS["map"]["program"]
+        names = {b["at"]: b["name"] for b in the["blocks"] if b.get("by") != "you"}
+        runs = "".join(link({"to": to, "tip": tip}, "run", html.escape(name)) for name, to, tip in program["runs"])
+        out = [f'<span class="app">{html.escape(the["app"])}</span>', '<div class="plugin"></div>', link(the["plugin"], "name", html.escape(the["plugin"]["name"])),
+               f'<span class="left">{html.escape(the["left"])}</span><span class="right">{html.escape(the["right"])}</span>']
+        for item in the["blocks"]:
+            out.append(block(item, f'block {item.get("by", "")} in-{item["at"]}'.replace("  ", " ")))
+        out += [edge(item) for item in the["edges"]]
+        out.append(f'<div class="program"><p>{link(program, "name", html.escape(program["name"]))}{runs}</p>'
+                   + "".join(block(item, "block you") for item in program["parts"]) + "</div>")
+        return f'<div class="map-box"><div class="map" role="group" aria-label="{html.escape(the["name"])}">{"".join(out)}</div></div>'
+
+    def all_calls(self, kind):
+        rows = ""
+        for interface, functions in calls(self.pages, kind).items():
+            names = "\u3001".join(f'<a href="{self.link(f"{t}#{slug(re.sub(chr(96), str(), h))}")}"><code>{html.escape(f)}</code></a>' for f, t, h in functions)
+            rows += f"<tr><td><code>{html.escape(interface)}</code></td><td>{names}</td></tr>"
+        return f'<div class="table"><table><tbody>{rows}</tbody></table></div>'
+
+    def fields(self, head, rows):
+        """A table of names with their types, as manuals list options: the name, the type, and under them what it is."""
+        out = ""
+        for row in rows:
+            cells = [c.strip().replace(chr(92) + "|", "|") for c in re.split(r"(?<!\\)\|", row.strip()[1:].removesuffix("|"))]
+            kind = f' <span class="type">{self.inline(cells[1])}</span>' if cells[1] else ""
+            other = f' <span class="other">{SITE_TEXTS["default"].format(self.inline(cells[2]))}</span>' if len(head) == 4 and cells[2] else ""
+            about = self.inline(cells[-1])
+            out += f"<dt>{self.inline(cells[0])}{kind}{other}</dt>" + (f"<dd>{about}</dd>" if about else "<dd></dd>")
+        return f"<dl>{out}</dl>"
 
     def blocks(self, lines, tight=False):
         out, i = [], 0
@@ -133,6 +203,16 @@ class Markdown:
                 continue
             if line.strip() == "{{summary}}":
                 out.append(self.summary(lines[i + 1:]))
+                i += 1
+            elif line.strip() == "{{map}}":
+                out.append(self.map())
+                i += 1
+            elif line.strip() in ("{{calls}}", "{{called}}"):
+                out.append(self.all_calls("call" if "calls" in line else "called"))
+                i += 1
+            elif m := CALL.match(line):
+                names = "\u3001".join(f"<code>{html.escape(n)}</code>" for n in m[2].split())
+                out.append(f'<p class="call"><a href="{self.link("docs/runtime#" + SITE_TEXTS["callsHeading"])}">{SITE_TEXTS["interface"]}</a> {names}</p>')
                 i += 1
             elif m := re.match(r"(```+)(\w*)\s*$", line):
                 end = next(j for j in range(i + 1, len(lines)) if lines[j].startswith(m[1]))
@@ -154,9 +234,17 @@ class Markdown:
                 end = i + 2
                 while end < len(lines) and lines[end].lstrip().startswith("|"):
                     end += 1
+                head = [c.strip() for c in line.strip().strip("|").split("|")]
+                if len(head) in (3, 4) and head[1] == SITE_TEXTS["type"]:
+                    out.append(self.fields(head, lines[i + 2:end]))
+                    i = end
+                    continue
                 body = "".join(self.row(r, "td") for r in lines[i + 2:end])
+                # Two columns, the first with long names: on a phone they go under each other.
+                first = [re.split(r"(?<!\\)\|", r.strip()[1:])[0] for r in lines[i + 2:end]]
+                pairs = " pairs" if len(head) == 2 and any(len(re.sub(r"\]\([^)]*\)|[`\[]", "", c)) > 18 for c in first) else ""
                 head = f'<thead>{self.row(line, "th")}</thead>' if line.strip(" |") else ""  # "| | |": a table without one
-                out.append(f'<div class="table"><table>{head}<tbody>{body}</tbody></table></div>')
+                out.append(f'<div class="table{pairs}"><table>{head}<tbody>{body}</tbody></table></div>')
                 i = end
             elif line.startswith(">"):
                 end = i
@@ -236,7 +324,7 @@ def main(out):
 
     for page in pages.values():
         if page.is_markdown:
-            bodies[page.target] = Markdown(page, resolver(page)).blocks(page.text.splitlines())
+            bodies[page.target] = Markdown(page, resolver(page), pages).blocks(page.text.splitlines())
         else:
             bodies[page.target] = page.text
             for href in re.findall(r'href="(/[^"]*)"', page.text):
@@ -268,6 +356,17 @@ def main(out):
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_text(text, encoding="utf-8")
 
+    # Pages that were once somewhere else.
+    for old, new in SITE_TEXTS["moved"].items():
+        path, _, anchor = new.partition("#")
+        url = pages[path].url + (f"#{anchor}" if anchor else "")
+        links.append((pages["docs/index"], url))
+        file = out / old / "index.html"
+        if old in pages:
+            sys.exit(f"site.json: {old} is still a page")
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(f'<!doctype html><meta charset="utf-8"><title>{html.escape(old)}</title><meta http-equiv="refresh" content="0; url={url}"><a href="{url}">{url}</a>\n', encoding="utf-8")
+
     shutil.copytree(SITE / "assets", out / "assets", dirs_exist_ok=True)
     for name in ("app.js", "cards.css"):  # the directory pages, shared with every other store
         shutil.copy(ROOT / "pages" / name, out / "assets" / name)
@@ -296,11 +395,17 @@ def docs_page(page, pages, listed, body):
         return re.sub(r"`([^`]+)`", r"<code>\1</code>", html.escape(text))
 
     nav = ""
-    for group, targets in DOCS:
-        rows = "".join(f'<li><a href="{pages[t].url}"{" aria-current=page" if t == page.target else ""}>{name(t)}</a></li>' for t in targets)
+    for group, items in MENU:
+        rows = "".join(f'<li{" class=under" if isinstance(item, list) else ""}><a href="{pages[t].url}"{" aria-current=page" if t == page.target else ""}>{name(t)}</a></li>'
+                       for item in items for t in (item if isinstance(item, list) else [item]))
         nav += (f"<h2>{group}</h2>" if group else "") + f"<ul>{rows}</ul>"
     toc = "".join(f'<li><a href="#{a}">{html.escape(re.sub(r"[`*]", "", t))}</a></li>' for level, a, t in page.headings if level == 2)
     toc = f'<aside class="toc"><h2>{SITE_TEXTS["onThisPage"]}</h2><ul>{toc}</ul></aside>' if toc.count("<li>") > 1 else ""
+    # Where this is in the map, and what it is about, before anything else.
+    group = next(g for g, targets in DOCS if page.target in targets)
+    crumb = f'<p class="crumb"><a href="{pages["docs/index"].url}">{name("docs/index")}</a>{" / " + html.escape(group) if group else ""}</p>' if page.target != "docs/index" else ""
+    about = f'<p class="lead">{html.escape(page.meta.get("description", ""))}</p>'
+    body = crumb + body.replace("</h1>", "</h1>" + about, 1)
     at = listed.index(page.target)
     before = f'<a href="{pages[listed[at - 1]].url}">{SITE_TEXTS["previous"].format(name(listed[at - 1]))}</a>' if at else "<span></span>"
     after = f'<a href="{pages[listed[at + 1]].url}">{SITE_TEXTS["next"].format(name(listed[at + 1]))}</a>' if at + 1 < len(listed) else ""

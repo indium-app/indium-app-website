@@ -1,14 +1,31 @@
 ---
-title: indium.prompt
-nav: `indium.prompt`
-description: 問使用者問題：表單、選檔案、選資料夾、網站、插件自己的畫面。
+title: 提問
+nav: 提問
+description: indium.prompt：問使用者。表單、選檔案、選資料夾、網站、自己的畫面。
 ---
-# `indium.prompt`
+# 提問
+
+| 你拿到 | 你給 |
+|---|---|
+| 填好的值 | 表單的欄位 |
+| 勾選的檔案 | 檔案的清單 |
+| 資料夾 | 要讀還是要寫 |
+| 使用者操作完的結果 | 一個網站，或自己的 HTML |
 
 | | |
 |---|---|
 | 可用 | Task、UI、守護進程（任務的用 [`indium.task(id).prompt`](daemon.md#task)） |
 | 權限 | `web()` 要 [`web.navigate`](permissions.md#web) |
+
+## 怎麼接
+
+| | |
+|---|---|
+| [JS](js.md) | `await indium.prompt.form({ … })` |
+| [WASM](wasm.md) | `prompt::form(Some(task), …).await` |
+| [Linux](linux.md#格式) | 送 `prompt.form`，答案在 `reply` |
+
+## 函式
 
 {{summary}}
 
@@ -24,13 +41,15 @@ description: 問使用者問題：表單、選檔案、選資料夾、網站、�
 - 使用者正在看這個任務時直接顯示，其他時候任務標成「需要處理」。
 - 等待不算進時間限制。
 - **等待時程式可能被結束。** 下次啟動再問同一個 `id`：答過的馬上拿到答案，還開著的接回同一個。標題會變時請自己給 `id`。
-- 不要用它問網站的密碼，那要用[登入](accounts.md)。
+- 不要用它問網站的密碼，那要用[登入](settings.md#accounts)。
 
-## `form()`
+## `prompt.form()`
 
 ```ts
 indium.prompt.form(options: { title?, message?, id?, fields: Field[] }): Promise<object | null>
 ```
+
+{{call prompt.form}}
 
 顯示表單，回傳每個欄位的值。`fields` 是[欄位](settings.md#field)的清單。
 
@@ -41,13 +60,15 @@ const answer = await indium.prompt.form({
 });
 ```
 
-## `files()`
+## `prompt.files()`
 
 ```ts
 indium.prompt.files(files: { name: string; path?: string; size?: number }[]): Promise<object[] | null>
 ```
 
-讓使用者勾選要下載的檔案，回傳勾選的那些，就是傳進去的物件。[`start.choose`](engine.md#onstart) 是 `true` 時用。
+{{call prompt.files}}
+
+讓使用者勾選要下載的檔案，回傳勾選的那些，就是傳進去的物件。[`start.choose`](engine.md#engineonstart) 是 `true` 時用。
 
 - 只有一個檔案時不問，直接回傳。
 - 選過的跟著任務存檔，同一份清單再問一次會馬上拿到答案。
@@ -56,13 +77,15 @@ indium.prompt.files(files: { name: string; path?: string; size?: number }[]): Pr
 const chosen = start.choose ? await indium.prompt.files(files) : files;
 ```
 
-## `folder()`
+## `prompt.folder()`
 
 ```ts
 indium.prompt.folder(options: { title?, message?, id?, write?: boolean, again?: boolean }): Promise<Folder | null>
 ```
 
-讓使用者選一個資料夾，可以在外接硬碟上。回傳 [`Folder`](handle.md#folder)。
+{{call prompt.folder}}
+
+讓使用者選一個資料夾，可以在外接硬碟上。回傳 [`Folder`](files.md#folder)。
 
 | 屬性 | 型別 | 預設 | |
 |---|---|---|---|
@@ -78,11 +101,13 @@ const folder = await indium.prompt.folder({ title: '備份到', write: true });
 await folder.write('log.txt', '完成');
 ```
 
-## `web()`
+## `prompt.web()`
 
 ```ts
 indium.prompt.web(options: { url: string; title?, message?, id? }, fn: (page: Page) => Promise<any>): Promise<any>
 ```
+
+{{call prompt.web prompt.closed prompt.end}}
 
 顯示一個網站給使用者操作，回傳 `fn` 的結果。`fn` 結束時網站就關掉。
 
@@ -95,11 +120,13 @@ const passed = await indium.prompt.web({ url: 'https://locker.example/check', ti
 });
 ```
 
-## `page()`
+## `prompt.page()`
 
 ```ts
 indium.prompt.page(options: { entry: string; params?: any; title?, message?, id? }): Promise<any>
 ```
+
+{{call prompt.page}}
 
 顯示插件自己的 HTML，回傳它給的值。
 

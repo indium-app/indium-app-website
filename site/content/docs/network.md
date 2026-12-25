@@ -1,20 +1,67 @@
 ---
-title: indium.net
-nav: `indium.net`
-description: 底層連線：TCP、TLS、UDP，直接存成檔案。
+title: 網路
+nav: 網路
+description: HTTP、TCP、TLS、UDP。只連得到宣告過的主機。
 ---
-# `indium.net`
+# 網路
+
+| 你拿到 | 你給 |
+|---|---|
+| 回應、收到的資料 | 請求、要送的資料 |
+| 連進來的連線 | 要聽的埠 |
+
+## 怎麼接
+
+| | HTTP | TCP、TLS、UDP |
+|---|---|---|
+| [JS](js.md) | [`fetch`](#fetch) | [`indium.net`](#netconnect) |
+| [WASM](wasm.md#連線) | `http.fetch`、`wasi:http` | `wasi:sockets`、`wasi:tls` |
+| [Linux](linux.md#防火牆) | `http.fetch`，或程式自己連 | 系統的 socket |
+
+登入、代理、指紋只有 `fetch` 和 `http.fetch` 有。
+
+## 權限
 
 | | |
 |---|---|
-| 可用 | 全部。守護進程替任務連線時用 [`indium.task(id).net`](daemon.md#task) |
-| 權限 | [`sockets`](permissions.md)：`tcp`、`udp`，接受連線還要 `listen`。連到哪裡照 [`network`](permissions.md) 和防火牆 |
+| HTTP | [`network`](permissions.md) |
+| TCP、TLS、UDP | [`network`](permissions.md) 和 [`sockets`](permissions.md)：`tcp`、`udp`，接受連線還要 `listen` |
 
-HTTP 用 [`fetch`](fetch.md)。同時宣告 `sockets` 和登入的插件，[看得到登入的 cookie](accounts.md#read)。
+- 每一條連線都要過[防火牆](permissions.md#防火牆)。
+- 守護進程替任務連線時，用 [`indium.task(id)`](daemon.md#task) 的 `fetch` 和 `net`。
+- 大檔案用[子任務](subtasks.md)抓。
+- 同時宣告 `sockets` 和登入的插件，[看得到登入的 cookie](storage.md#jarread)。
+
+## 函式
 
 {{summary}}
 
-## `connect()`
+## `fetch()`
+
+```ts
+fetch(input: string | URL | Request, init?: FetchOptions): Promise<Response>
+```
+
+{{call http.fetch}}
+
+和瀏覽器的一樣，沒有同源限制。`init` 多了這些屬性：
+
+| 屬性 | 型別 | |
+|---|---|---|
+| `credentials` | `'jar'` | 帶上[登入](storage.md#登入)，回應設定的 cookie 也存起來。不寫就不帶任何 cookie |
+| `proxy`、`fingerprint`、`skipVerify` | | 和 [`RequestSpec`](types.md#requestspec) 一樣 |
+
+**錯誤** `TypeError`：沒有權限連那個主機；連線失敗；重新導向太多次；回應超過 64 MB。`signal` 中止時丟出 `AbortError`。
+
+回應收完才交給程式。大檔案用[子任務](subtasks.md)。HTTP 以外的用 [`indium.net`](#netconnect)。
+
+```js
+const response = await fetch('https://photos.example/api/me', { credentials: 'jar' });
+if (!response.ok) throw new MessageError('伺服器沒有回應。');
+const me = await response.json();
+```
+
+## `net.connect()`
 
 ```ts
 indium.net.connect(address: string | { hostname: string; port: number }, options?: SocketOptions): Socket
@@ -40,7 +87,7 @@ await writer.write('NICK indium\r\n');
 for await (const chunk of socket.readable) indium.log(new TextDecoder().decode(chunk));
 ```
 
-## `listen()`
+## `net.listen()`
 
 ```ts
 indium.net.listen(options?: { hostname?: string; port?: number }): Promise<Listener>
@@ -54,7 +101,7 @@ indium.net.listen(options?: { hostname?: string; port?: number }): Promise<Liste
 | `accept()` | `Promise<Socket>` | 下一個連線。防火牆擋掉的不會出現 |
 | `close()` | `Promise<void>` | |
 
-## `bind()`
+## `net.bind()`
 
 ```ts
 indium.net.bind(options?: { hostname?: string; port?: number }): Promise<UdpSocket>
@@ -82,7 +129,7 @@ UDP。
 | `sendFile(path, options?)` | `Promise<number>` | 把檔案送出去 |
 | `close()` | `Promise<void>` | |
 
-**`save`、`sendFile`** 不經過程式，大檔案用這個。`path` 在 [`indium.fs`](fs.md) 的資料夾裡。
+**`save`、`sendFile`** 不經過程式，大檔案用這個。`path` 在 [`indium.fs`](files.md) 的資料夾裡。
 
 | `options` | 型別 | |
 |---|---|---|

@@ -1,7 +1,7 @@
 ---
 title: 回報
-nav: `indium.progress` 等
-description: Task 回報進度、檔案、狀態，和保存進度。
+nav: 回報
+description: 告訴 App 進度、有哪些檔案、結束了沒，和留下進度。
 ---
 # 回報
 
@@ -18,6 +18,8 @@ description: Task 回報進度、檔案、狀態，和保存進度。
 ```ts
 indium.progress(progress: Progress): void
 ```
+
+{{call report.progress}}
 
 回報進度。
 
@@ -39,6 +41,8 @@ indium.progress({ received: 1200, expected: 5000, phase: '合併', info: { peers
 indium.files(files: FileReport[]): void
 ```
 
+{{call report.files}}
+
 回報任務有哪些檔案。每次都是全部。
 
 | 屬性 | 型別 | |
@@ -49,7 +53,7 @@ indium.files(files: FileReport[]): void
 | `ready` | `number \| [number, number][]` | 已經能讀的部分：從頭算起的長度，或好幾段 `[開始, 結束]`。寫了就能邊下邊播 |
 | `film` | [`Film`](#film) | 用時間播的影片 |
 
-完成時留下哪些檔案，看 [`start.kind`](engine.md#onstart)：
+完成時留下哪些檔案，看 [`start.kind`](engine.md#engineonstart)：
 
 | `kind` | |
 |---|---|
@@ -67,6 +71,8 @@ indium.files([{ path: 'a.mp4', size: 9000000, received: 3000000, ready: [[0, 200
 indium.state(state: State): void
 ```
 
+{{call report.state}}
+
 改變任務的狀態。
 
 | 值 | |
@@ -76,7 +82,7 @@ indium.state(state: State): void
 | `'seeding'` | 下載完了，還在上傳 |
 | `{ failed: string }` | 失敗 |
 | `{ needsUser: string }` | 等使用者按繼續。要問問題用 [`indium.prompt`](prompt.md) |
-| `{ needsLogin: string \| true, message?: string }` | 登入過期。使用者登入後自動再開始。值是[帳號](accounts.md#accounts)的 id，`true` 是第一個 |
+| `{ needsLogin: string \| true, message?: string }` | 登入過期。使用者登入後自動再開始。值是[帳號](settings.md#accounts)的 id，`true` 是第一個 |
 
 `completed`、`failed`、`needsLogin` 之後程式就結束。
 
@@ -86,6 +92,8 @@ indium.state(state: State): void
 indium.save(value: any): void
 ```
 
+{{call report.save}}
+
 保存進度，下次在 `start.saved`。要能轉成 JSON。
 
 ## `setFileName()`
@@ -93,6 +101,8 @@ indium.save(value: any): void
 ```ts
 indium.setFileName(name: string): void
 ```
+
+{{call report.setFileName}}
 
 替任務取名字。使用者取過（`start.name` 不是 `null`）就不會改。完成之前都能用，資料夾只能取一次。
 

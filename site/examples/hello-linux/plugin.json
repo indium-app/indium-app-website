@@ -1,0 +1,15 @@
+{
+  "id": "hello-linux",
+  "name": "Hello (Linux)",
+  "version": "1.0.0",
+  "type": "daemon",
+  "runtime": {
+    "env": "linux",
+    "image": "alpine:3.22.8",
+    "overlay": "overlay.zip",
+    "init": "/opt/hello",
+    "port": 7311,
+    "accepts": { "schemes": ["hello"] },
+    "parameters": ["url", "firewall"]
+  }
+}

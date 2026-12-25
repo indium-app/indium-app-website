@@ -1,0 +1,11 @@
+{
+  "id": "hello",
+  "name": "Hello",
+  "version": "1.0.0",
+  "type": "task",
+  "engine": {
+    "env": "js",
+    "entry": "engine.js",
+    "accepts": { "schemes": ["hello"] }
+  }
+}

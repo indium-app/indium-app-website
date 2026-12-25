@@ -27,7 +27,21 @@ python3 -m http.server -d out 8000
 
 內部的連結或錨點壞掉時，編譯會失敗。插件目錄的兩頁要有簽過章的清單才看得到內容。
 
-文件裡的範例插件（`site/examples/`）由 App 的測試 `DocumentationExamplesTests` 真的執行過，改了要一起跑。
+## 寫手冊
+
+`site/content/site.json` 是手冊的目錄（`docs`）、第一頁的架構圖（`map`）、搬走的網址轉到哪裡（`moved`）。Markdown 之外多了幾種寫法，都自己佔一行：
+
+| | |
+|---|---|
+| `{{map}}` | 架構圖。每一格和每條線都連到一節，`tip` 是滑鼠移過去時的一句話 |
+| `{{summary}}` | 這一頁的函式和型別 |
+| `{{call report.files}}`、`{{called engine.add}}` | 放在簽名下面：這個函式在 `indium.wit` 裡的名稱。前者是程式呼叫的，後者是 App 呼叫的 |
+| `{{calls}}`、`{{called}}` | 上面標過的全部，排成表 |
+| `{{file examples/…}}` | 範例的檔案 |
+
+第二欄叫「型別」的表格會排成選項的列表。
+
+文件裡的範例插件（`site/examples/`）由 App 的測試 `DocumentationExamplesTests` 和 `DocumentationHelloTests` 真的執行過，改了要一起跑。
 
 ## 管理員的設定
 

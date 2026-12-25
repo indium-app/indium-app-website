@@ -1,77 +1,44 @@
 ---
-title: Indium 插件 API
-nav: 概觀
-description: 插件的組成、每個模組，和它們在哪裡可以用。
+title: Indium 插件手冊
+nav: 架構
+description: 插件是一份宣告加上你的程式。程式跑在 App 的沙盒裡，要做的事都經過 App。
 ---
-# Indium 插件 API
+# Indium 插件手冊
 
-插件是一個資料夾：[`plugin.json`](manifest.md)，加上它的程式。程式分四區，各寫各的，需要哪個寫哪個。它們怎麼配合見[架構](architecture.md)。
+{{map}}
 
-| 區 | `plugin.json` | 用途 |
+[寫第一個插件](start.md)
+
+## 任務怎麼跑
+
+1. 使用者貼上連結。App 看每個插件的 [`accepts`](manifest.md#accepts)，決定問誰。
+2. App 呼叫你的 [`onAdd`](engine.md#engineonadd)，你回答裡面有哪些檔案。
+3. 使用者勾選，按下載。任務建立。
+4. App 呼叫你的 [`onStart`](engine.md#engineonstart)。沒有寫，就由 App 下載。
+5. 你[回報](report.md)進度，最後回報 `completed`。
+
+從插件的畫面開始時，UI 呼叫 [`tasks.create`](tasks.md#taskscreate)，接第 3 步。
+
+## 要寫哪些
+
+| 想做的事 | 要寫 | 範例 |
 |---|---|---|
-| UI | [`operation`](manifest.md#operation) | 畫面、瀏覽器，請使用者新增任務 |
-| Task | [`engine`](manifest.md#engine) | 解析連結和檔案、下載，每個任務一份 |
-| Setting | [`settings`](settings.md)、[`accounts`](accounts.md) | 設定、登入 |
-| UserScript | [`operation.scripts`](scripts.md) | 網頁裡的腳本 |
+| 一個連結變成一串檔案，交給 App 下載 | 宣告、`onAdd` | [album](start.md#下載真的檔案) |
+| 自己處理檔案：合併、解密、轉檔 | 再加 `onStart` | [parts](engine.md#範例) |
+| 要登入，或要按網頁上的按鈕 | 再加[帳號](settings.md#accounts)、[背景網頁](web.md) | [locker](web.md#範例) |
+| 有自己的畫面 | [UI](ui.md) | [bookmarks](ui.md#範例) |
+| 有自己的瀏覽器 | [瀏覽器](browser.md)、[網頁腳本](scripts.md) | [pictures](browser.md#範例) |
+| 一支程式管理全部的任務 | [守護進程](daemon.md) | [inbox](daemon.md#範例) |
+| 用 Rust 或 Go 寫 | 宣告、[WASM](wasm.md) | [hello-wasm](wasm.md#範例) |
+| 跑現成的 Linux 程式 | 宣告、[Linux](linux.md) | [hello-linux](linux.md#範例) |
 
-任務都從新增下載視窗建立：
+## 範圍
 
-1. 使用者貼連結、選檔案，或 UI 呼叫 [`tasks.create`](tasks.md#create)。
-2. Task 的 [`onAdd`](engine.md#onadd) 回答裡面有哪些檔案。
-3. 使用者勾選、確認，Task 的 [`onStart`](engine.md#onstart) 開始下載。沒有寫 `onStart` 時，由[內建的引擎](types.md#引擎)下載。
-
-## 範例
-
-{{file examples/album/plugin.json}}
-
-{{file examples/album/engine.js}}
-
-## 模組
-
-| 模組 | UI | Task | [守護進程](daemon.md) | 權限 |
-|---|---|---|---|---|
-| [`indium.operation`](operation.md) | ✓ | | ✓ | |
-| [`indium.tasks`](tasks.md) | ✓ | | ✓ | `tasks` |
-| [`indium.browser`](browser.md) | ✓ | | ✓ | `web` |
-| [`indium.on`](events.md) | ✓ | `settings` | ✓ | |
-| [`indium.engine`](engine.md) | | ✓ | ✓ | |
-| [`indium.progress`、`files`、`state`、`save`、`setFileName`](report.md) | | ✓ | `task(id)` | |
-| [`indium.create`](subtasks.md) | | ✓ | `task(id)` | `network` |
-| [`indium.fs`](fs.md) | | ✓ | ✓ | |
-| [`indium.ffmpeg`、`ffprobe`](media.md) | | ✓ | `task(id)` | |
-| [`indium.web`](web.md) | ✓ | ✓ | ✓ | `web` |
-| [`indium.prompt`](prompt.md) | ✓ | ✓ | ✓ | `web`：只有 `web()` 要 |
-| [`indium.settings`](settings.md) | ✓ | ✓ | ✓ | |
-| [`indium.jar`](accounts.md) | ✓ | ✓ | ✓ | `cookies` |
-| [`indium.texts`、`language`、`languages`](locales.md) | ✓ | ✓ | ✓ | |
-| [`fetch`](fetch.md) | ✓ | ✓ | ✓ | `network` |
-| [`indium.net`](net.md) | ✓ | ✓ | ✓ | `sockets` |
-| [`indium.storage`](storage.md) | ✓ | ✓ | ✓ | `storage` |
-| [`indium.daemon`、`indium.task`](daemon.md) | | | ✓ | |
-
-`task(id)`：用 [`indium.task(id)`](daemon.md#task) 底下的同名函式。
+UI 和每個 Task 都是獨立的程式，看不到對方的變數。共用的只有[資料](storage.md)。UI 要交東西給 Task，寫在 [`tasks.create`](tasks.md#taskscreate)。
 
 ## 記法
 
-- 簽名用 TypeScript 的寫法。型別的名稱只用在文件裡，程式裡沒有。
+- 簽名用 TypeScript 的寫法。型別的名稱只在手冊裡有。
 - `?` 是可以不寫。
-- 沒有權限的函式丟出 `TypeError`。
-
-## 安裝到 App
-
-要用完整版，目前從[原始碼](https://github.com/HuJK/indium-download-manager)編譯，模擬器就能跑。
-
-1. 「設定 → 更新源」，打開「未簽名插件」。
-2. 把插件資料夾放進「檔案」App。
-3. 「插件 → 管理」，按右上角的資料夾按鈕，選那個資料夾。
-
-改了就把 `version` 加大再裝一次，設定和資料會留著。版本沒變時，正在跑的程式和 `engine` 的宣告還是舊的。[紀錄](runtime.md#log)在插件設定頁的最下面。也可以在電腦上開[開發用的插件目錄](https://github.com/HuJK/indium-download-manager/tree/main/Samples/dev-server)，在 App 裡更新。
-
-## 完整的插件
-
-| 原始碼 | |
-|---|---|
-| `App/PreinstalledPlugins/web-media` | 瀏覽器：找影片、判斷下載、錄製 |
-| `Samples/indium-plugin-ipfs` | JS 守護進程 |
-| `Samples/indium-plugin-unpack` | Rust 寫的 WASM Task |
-| `Samples/indium-plugin-linux-fetch` | Go 寫的 Linux 守護進程 |
+- 「介面」是同一個函式在 [WASM 和 Linux](runtime.md#介面) 裡的名稱。
+- 沒有宣告權限就呼叫，得到 `TypeError`。

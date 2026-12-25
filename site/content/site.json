@@ -1,87 +1,87 @@
 {
   "title": "{0}・Indium",
   "docs": [
+    ["", ["docs/index", "docs/start"]],
+    ["1 宣告", ["docs/manifest", "docs/permissions", "docs/settings", "docs/locales"]],
+    ["2 程式", ["docs/ui", "docs/engine", "docs/daemon", "docs/scripts"]],
     [
-      "",
+      "3 App",
       [
-        "docs/index",
-        "docs/architecture"
-      ]
-    ],
-    [
-      "plugin.json",
-      [
-        "docs/manifest",
-        "docs/permissions"
-      ]
-    ],
-    [
-      "UI",
-      [
-        "docs/operation",
-        "docs/tasks",
-        "docs/browser",
-        "docs/events"
-      ]
-    ],
-    [
-      "Task",
-      [
-        "docs/engine",
-        "docs/report",
-        "docs/subtasks",
-        "docs/fs",
-        "docs/media",
-        "docs/web",
-        "docs/prompt"
-      ]
-    ],
-    [
-      "Setting",
-      [
-        "docs/settings",
-        "docs/accounts",
-        "docs/locales"
-      ]
-    ],
-    [
-      "UserScript",
-      [
-        "docs/scripts",
-        "docs/userscript"
-      ]
-    ],
-    [
-      "共用",
-      [
-        "docs/fetch", "docs/net",
+        "docs/screen",
+        ["docs/browser", "docs/web"],
+        "docs/task",
+        ["docs/tasks", "docs/report", "docs/subtasks"],
+        "docs/prompt",
         "docs/storage",
-        "docs/runtime",
-        "docs/handle",
+        "docs/network",
+        "docs/files",
+        "docs/media",
         "docs/types"
       ]
     ],
-    [
-      "其他環境",
-      [
-        "docs/daemon", "docs/interface",
-        "docs/wasm",
-        "docs/linux",
-        "docs/gopeed"
-      ]
-    ],
-    [
-      "上架",
-      [
-        "docs/publish",
-        "docs/directory"
-      ]
-    ]
+    ["4 Runtime", ["docs/runtime", ["docs/js", "docs/wasm", "docs/linux"], "docs/compat"]],
+    ["5 打包", ["docs/package", "docs/publish", "docs/directory"]]
   ],
+  "map": {
+    "name": "架構",
+    "app": "Indium",
+    "left": "互動",
+    "right": "IO",
+    "plugin": {"name": "你的插件", "to": "docs/package", "tip": "一個資料夾，打包後給別人安裝。"},
+    "program": {
+      "name": "程式",
+      "to": "docs/runtime",
+      "tip": "跑在沙盒裡，要做的事都經過 App。",
+      "runs": [["JS", "docs/js", "一個 JS 檔，註冊函式。先選這個。"], ["WASM", "docs/wasm", "Rust、Go 等編譯的程式，適合大量計算。"], ["Linux", "docs/linux", "一個 arm64 容器，跑現成的程式。"]],
+      "parts": [
+        {"name": "UI", "about": "整個插件一份", "to": "docs/ui", "tip": "畫面背後的程式。畫面開著時才跑。"},
+        {"name": "Task", "about": "每個任務一份", "to": "docs/engine", "tip": "解析連結、下載。任務進行時才跑。"},
+        {"name": "守護進程", "about": "一支做全部", "to": "docs/daemon", "tip": "代替 UI 和 Task，所有任務共用一支程式。"},
+        {"name": "網頁腳本", "about": "跑在網頁裡", "to": "docs/scripts", "tip": "放進網頁的 JavaScript，看得到網頁的內容。"}
+      ]
+    },
+    "blocks": [
+      {"at": "declare", "by": "you", "name": "`plugin.json`", "about": "認得什麼、要什麼權限", "to": "docs/manifest", "tip": "告訴 App 什麼時候找你，和你能做什麼。"},
+      {"at": "screen", "name": "畫面", "about": "頁面、瀏覽器", "to": "docs/screen", "tip": "顯示你的頁面和網站，把使用者的操作交給你。"},
+      {"at": "task", "name": "任務", "about": "下載清單", "to": "docs/task", "tip": "把使用者要下載的交給你，收你的進度和檔案。"},
+      {"at": "prompt", "name": "提問", "about": "表單、選檔案", "to": "docs/prompt", "tip": "替你問使用者，把答案交給你。"},
+      {"at": "data", "name": "資料", "about": "設定、儲存、登入", "to": "docs/storage", "tip": "使用者的設定和登入，和你自己記的東西。"},
+      {"at": "network", "name": "網路", "about": "經過防火牆", "to": "docs/network", "tip": "替你連線，只連得到宣告過的主機。"},
+      {"at": "files", "name": "檔案", "about": "任務的資料夾", "to": "docs/files", "tip": "任務的資料夾，和使用者選的檔案、資料夾。"},
+      {"at": "speed", "name": "加速", "about": "影音、加密", "to": "docs/media", "tip": "用手機的硬體轉檔、加密。"}
+    ],
+    "edges": [
+      {"at": "start", "in": "啟動", "to": "docs/runtime#啟動", "tip": "JS 執行檔案，WASM 載入元件，Linux 開一個容器。"},
+      {"at": "screen", "in": "請求、事件", "out": "頁面、操作", "to": "docs/screen#怎麼接", "tip": "JS 註冊函式，WASM 匯出函式，Linux 收 JSON。"},
+      {"at": "task", "in": "連結、選項", "out": "檔案、進度", "to": "docs/task#怎麼接", "tip": "JS 註冊函式，WASM 匯出函式，Linux 收 JSON。"},
+      {"at": "prompt", "in": "答案", "out": "問題", "to": "docs/prompt#怎麼接", "tip": "三種都是呼叫後等答案。"},
+      {"at": "data", "in": "讀", "out": "存", "to": "docs/storage#怎麼接", "tip": "三種都有函式，Linux 的設定還能當檔案讀。"},
+      {"at": "network", "in": "回應", "out": "請求", "to": "docs/network#怎麼接", "tip": "JS 用 fetch，WASM 用 WASI，Linux 用系統的 socket。"},
+      {"at": "files", "in": "讀", "out": "寫", "to": "docs/files#怎麼接", "tip": "JS 用 indium.fs，WASM 用 WASI，Linux 是一般的檔案。"},
+      {"at": "speed", "in": "結果", "out": "工作", "to": "docs/media#怎麼接", "tip": "JS 和 WASM 用 FFmpeg，Linux 用 V4L2 裝置。"}
+    ],
+    "how": "怎麼接"
+  },
+  "moved": {
+    "docs/architecture": "docs/index",
+    "docs/operation": "docs/ui",
+    "docs/events": "docs/browser",
+    "docs/fs": "docs/files",
+    "docs/handle": "docs/types#handle",
+    "docs/fetch": "docs/network",
+    "docs/net": "docs/network#netconnect",
+    "docs/accounts": "docs/storage#登入",
+    "docs/interface": "docs/runtime",
+    "docs/gopeed": "docs/compat",
+    "docs/userscript": "docs/compat#userjs"
+  },
   "onThisPage": "這一頁",
   "type": "型別",
-  "documentation": "文件",
-  "contents": "文件目錄",
+  "default": "預設 {0}",
+  "interface": "介面",
+  "callsHeading": "你的程式呼叫的",
+  "documentation": "手冊",
+  "contents": "手冊目錄",
   "previous": "← {0}",
   "next": "{0} →"
 }

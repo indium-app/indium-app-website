@@ -1,6 +1,6 @@
 {
   "title": "{0}・Indium",
-  "downloads": {"systems": "系統", "get": "下載 {0} 版", "soon": "即將推出", "notYet": "{0} 版即將推出"},
+  "downloads": {"systems": "系統", "get": "下載 {0} 版", "soon": "即將推出", "notYet": "{0} 版即將推出", "file": "下載", "source": "加入來源"},
   "docs": [
     ["", ["docs/index", "docs/start"]],
     ["1 宣告", ["docs/manifest", "docs/permissions", "docs/settings", "docs/locales"]],

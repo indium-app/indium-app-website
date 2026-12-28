@@ -292,20 +292,23 @@ def downloads():
     the, words = json.loads((CONTENT / "downloads.json").read_text(encoding="utf-8")), SITE_TEXTS["downloads"]
     left, tabs, panels = dict(the["published"]), "", ""
     for system in the["systems"]:
-        name, rows = html.escape(system["name"]), ""
+        name, short, rows = html.escape(system["name"]), html.escape(system.get("short", system["name"])), ""
         for one in system["files"]:
             got = ""
-            for cpu in one.get("cpus", []):
+            for cpu in one.get("cpus", ["any"]) if "file" in one else []:
                 file = one["file"].format(version=the["version"], cpu=cpu)
                 if size := left.pop(file, None):
                     url = the["from"].format(version=the["version"]) + file
-                    got += f'<a class="button quiet" href="{html.escape(url)}" data-cpu="{cpu}">{the["cpus"][cpu]}<small>{size / 1048576:.0f} MB</small></a>'
+                    got += f'<a class="button quiet" href="{html.escape(url)}" data-cpu="{cpu}">{the["cpus"].get(cpu, words["file"])}<small>{size / 1048576:.0f} MB</small></a>'
+            # A source to subscribe to, when there is something in it. (AltStore's own page opens the app: its guide has no other link.)
+            if "source" in one and one["of"].format(version=the["version"]) in the["published"]:
+                got = f'<a class="button quiet" href="https://altstore.io/source/indium-app.github.io/{one["source"]}" data-cpu="any">{words["source"]}</a>'
             got = got or f'<em>{words["soon"]}</em>'
             rows += f'<li><b>{html.escape(one["name"])}</b><span>{got}</span></li>'
         needs = f'<p class="needs">{html.escape(system["needs"])}</p>' if "needs" in system else ""
         tabs += f'<button type="button" role="tab" id="tab-{system["id"]}" aria-controls="for-{system["id"]}" data-system="{system["id"]}">{name}</button>'
-        panels += (f'<div class="system" id="for-{system["id"]}" role="tabpanel" aria-labelledby="tab-{system["id"]}" data-system="{system["id"]}" data-get="{words["get"].format(name)}" '
-                   f'data-soon="{words["notYet"].format(name)}"><h3>{name}</h3><ul>{rows}</ul>{needs}</div>')
+        panels += (f'<div class="system" id="for-{system["id"]}" role="tabpanel" aria-labelledby="tab-{system["id"]}" data-system="{system["id"]}" data-get="{words["get"].format(short)}" '
+                   f'data-soon="{words["notYet"].format(short)}"><h3>{name}</h3><ul>{rows}</ul>{needs}</div>')
     if left:
         sys.exit(f"downloads.json: published, but of no system: {', '.join(left)}")
     return f'<div class="downloads"><div class="systems" role="tablist" aria-label="{words["systems"]}" hidden>{tabs}</div><div>{panels}</div></div>'
@@ -395,6 +398,9 @@ def main(out):
         file.write_text(f'<!doctype html><meta charset="utf-8"><title>{html.escape(old)}</title><meta http-equiv="refresh" content="0; url={url}"><a href="{url}">{url}</a>\n', encoding="utf-8")
 
     shutil.copytree(SITE / "assets", out / "assets", dirs_exist_ok=True)
+    source = json.loads((CONTENT / "downloads.json").read_text(encoding="utf-8"))["altstore"]
+    source["apps"] = [app for app in source["apps"] if app["versions"]]  # AltStore takes none without one
+    (out / "altstore.json").write_text(json.dumps(source, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     for name in ("app.js", "cards.css"):  # the directory pages, shared with every other store
         shutil.copy(ROOT / "pages" / name, out / "assets" / name)
     shutil.copytree(ROOT / "pages" / "locales", out / "assets" / "locales", dirs_exist_ok=True)

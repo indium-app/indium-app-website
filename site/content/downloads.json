@@ -19,10 +19,41 @@
     {"id": "android", "name": "Android", "needs": "Android 10 以上", "files": [
       {"name": "APK", "file": "Indium-{version}-android-{cpu}.apk", "cpus": ["arm64"]}
     ]},
-    {"id": "ios", "name": "iPhone、iPad", "needs": "iOS 17、iPadOS 17 以上", "files": [
-      {"name": "App Store（Indium SE）"},
-      {"name": "AltStore PAL"}
+    {"id": "ios", "name": "iPhone、iPad", "short": "iOS", "needs": "iOS 17、iPadOS 17 以上", "files": [
+      {"name": "AltStore", "source": "altstore.json", "of": "Indium-{version}-ios.ipa"},
+      {"name": "IPA", "file": "Indium-{version}-ios.ipa"},
+      {"name": "App Store（Indium SE）"}
     ]}
   ],
+  "altstore": {
+    "name": "Indium",
+    "subtitle": "Download manager",
+    "website": "https://indium-app.github.io/",
+    "iconURL": "https://indium-app.github.io/assets/icon-512.png",
+    "tintColor": "#4C40E3",
+    "apps": [
+      {
+        "name": "Indium",
+        "bundleIdentifier": "org.hujk.indium.full",
+        "developerName": "HuJK",
+        "subtitle": "Download manager",
+        "localizedDescription": "An open-source download manager. Files, HLS and DASH streams, BitTorrent and ed2k, a browser of its own, and plug-ins for more.",
+        "iconURL": "https://indium-app.github.io/assets/icon-512.png",
+        "tintColor": "#4C40E3",
+        "category": "utilities",
+        "screenshots": [
+          {"imageURL": "https://indium-app.github.io/assets/shot-downloads.png", "width": 700, "height": 1520},
+          {"imageURL": "https://indium-app.github.io/assets/shot-new-task.png", "width": 700, "height": 1520},
+          {"imageURL": "https://indium-app.github.io/assets/shot-plugins.png", "width": 700, "height": 1520}
+        ],
+        "appPermissions": {
+          "entitlements": [],
+          "privacy": {"NSLocalNetworkUsageDescription": "For downloading files on your local network, or when a plug-in you allowed connects to a device on it."}
+        },
+        "versions": []
+      }
+    ],
+    "news": []
+  },
   "published": {}
 }

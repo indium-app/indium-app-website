@@ -285,6 +285,32 @@ class Markdown:
         return "\n".join(out)
 
 
+# ---- The downloads of the first page (site/content/downloads.json, filled in by scripts/downloads.py) ----
+
+def downloads():
+    """A panel for each system, with its files by CPU. assets/download.js picks the visitor's; without it all are shown."""
+    the, words = json.loads((CONTENT / "downloads.json").read_text(encoding="utf-8")), SITE_TEXTS["downloads"]
+    left, tabs, panels = dict(the["published"]), "", ""
+    for system in the["systems"]:
+        name, rows = html.escape(system["name"]), ""
+        for one in system["files"]:
+            got = ""
+            for cpu in one.get("cpus", []):
+                file = one["file"].format(version=the["version"], cpu=cpu)
+                if size := left.pop(file, None):
+                    url = the["from"].format(version=the["version"]) + file
+                    got += f'<a class="button quiet" href="{html.escape(url)}" data-cpu="{cpu}">{the["cpus"][cpu]}<small>{size / 1048576:.0f} MB</small></a>'
+            got = got or f'<em>{words["soon"]}</em>'
+            rows += f'<li><b>{html.escape(one["name"])}</b><span>{got}</span></li>'
+        needs = f'<p class="needs">{html.escape(system["needs"])}</p>' if "needs" in system else ""
+        tabs += f'<button type="button" role="tab" id="tab-{system["id"]}" aria-controls="for-{system["id"]}" data-system="{system["id"]}">{name}</button>'
+        panels += (f'<div class="system" id="for-{system["id"]}" role="tabpanel" aria-labelledby="tab-{system["id"]}" data-system="{system["id"]}" data-get="{words["get"].format(name)}" '
+                   f'data-soon="{words["notYet"].format(name)}"><h3>{name}</h3><ul>{rows}</ul>{needs}</div>')
+    if left:
+        sys.exit(f"downloads.json: published, but of no system: {', '.join(left)}")
+    return f'<div class="downloads"><div class="systems" role="tablist" aria-label="{words["systems"]}" hidden>{tabs}</div><div>{panels}</div></div>'
+
+
 # ---- The site ----
 
 def main(out):
@@ -331,6 +357,7 @@ def main(out):
                 links.append((page, href))
             page.anchors.update({a: 1 for a in re.findall(r'id="([^"]+)"', page.text)})
 
+    bodies["index"] = bodies["index"].replace("{{downloads}}", downloads())
     layout = (CONTENT / "layout.html").read_text(encoding="utf-8")
     for page in pages.values():
         title = page.meta.get("title") or next((t for level, _, t in page.headings if level == 1), None)

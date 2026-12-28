@@ -1,0 +1,28 @@
+{
+  "version": "0.4.0",
+  "from": "https://github.com/HuJK/indium-download-manager/releases/download/v{version}/",
+  "cpus": {"x64": "x64", "arm64": "ARM64"},
+  "systems": [
+    {"id": "windows", "name": "Windows", "files": [
+      {"name": "安裝程式", "file": "Indium-{version}-windows-{cpu}-setup.exe", "cpus": ["x64", "arm64"]},
+      {"name": "可攜版", "file": "Indium-{version}-windows-{cpu}-portable.zip", "cpus": ["x64", "arm64"]}
+    ]},
+    {"id": "macos", "name": "macOS", "needs": "macOS 14 以上，Apple 晶片", "files": [
+      {"name": "DMG", "file": "Indium-{version}-macos-{cpu}.dmg", "cpus": ["arm64"]}
+    ]},
+    {"id": "linux", "name": "Linux", "files": [
+      {"name": "Flatpak", "file": "Indium-{version}-linux-{cpu}.flatpak", "cpus": ["x64", "arm64"]},
+      {"name": "deb", "file": "Indium-{version}-linux-{cpu}.deb", "cpus": ["x64", "arm64"]},
+      {"name": "rpm", "file": "Indium-{version}-linux-{cpu}.rpm", "cpus": ["x64", "arm64"]},
+      {"name": "AppImage", "file": "Indium-{version}-linux-{cpu}.AppImage", "cpus": ["x64", "arm64"]}
+    ]},
+    {"id": "android", "name": "Android", "needs": "Android 10 以上", "files": [
+      {"name": "APK", "file": "Indium-{version}-android-{cpu}.apk", "cpus": ["arm64"]}
+    ]},
+    {"id": "ios", "name": "iPhone、iPad", "needs": "iOS 17、iPadOS 17 以上", "files": [
+      {"name": "App Store（Indium SE）"},
+      {"name": "AltStore PAL"}
+    ]}
+  ],
+  "published": {}
+}

@@ -18,6 +18,7 @@ description: 宣告：你是誰、認得什麼、能做什麼。放在插件資�
   "id": "photos",
   "name": "相簿",
   "version": "1.0.0",
+  "apiVersion": "1.0.0",
   "type": "task",
   "operation": {
     "entry": "ui.js",
@@ -44,6 +45,7 @@ description: 宣告：你是誰、認得什麼、能做什麼。放在插件資�
 | `id` | `string` | 必填。1–64 個小寫英文、數字、`.`、`_`、`-`，開頭是英文或數字。上架後不能改 |
 | `name` | `string` | 必填 |
 | `version` | `string` | 必填。用點分隔的數字，例如 `1.2.0` |
+| `apiVersion` | `string`、`{ "min", "max" }` | 能用的 [API 版本](runtime.md#api-版本)。沒寫是 `"1.0.0"` |
 | `type` | `string` | [`task`（預設）、`daemon`、`script`](#type) |
 | `operation` | [`Operation`](#operation) | UI |
 | `engine` | [`Engine`](#engine) | Task |

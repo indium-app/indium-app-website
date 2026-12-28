@@ -9,7 +9,7 @@
 
 | | |
 |---|---|
-| `lists/store/plugins/`、`lists/full/plugins/` | 兩份清單，每個插件一個檔案 |
+| `lists/se/plugins/`、`lists/extra/plugins/` | 兩份清單，每個插件一個檔案 |
 | `market.json` | 清單的設定和公鑰 |
 | `site/` | 網站：`content/` 是內容，`examples/` 是文件裡的範例插件，`build.py` 把它們變成網頁 |
 | `scripts/`、`.github/`、`pages/`、`CONTRIBUTING.md`、`STORE.md` | 和別人架的插件目錄共用的部分，從 App 原始碼的 `market-template/` 複製來的，**要改請改那邊** |

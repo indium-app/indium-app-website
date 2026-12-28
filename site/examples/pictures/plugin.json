@@ -2,6 +2,7 @@
   "id": "pictures",
   "name": "Page Pictures",
   "version": "1.0.0",
+  "apiVersion": "1.0.0",
   "author": "Your name",
   "summary": "Downloads all pictures of the page you are on at once.",
   "type": "task",

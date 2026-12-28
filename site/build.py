@@ -380,7 +380,7 @@ def main(out):
         path = path.split("?")[0]
         found = urls.get(path)
         if found is None:
-            if not (out / path.strip("/")).is_file() and path not in ("/store.json", "/full.json"):
+            if not (out / path.strip("/")).is_file() and path not in ("/se.json", "/extra.json"):
                 bad.append(f"{page.source.relative_to(ROOT)}: {href}")
         elif anchor and anchor not in {a for _, a, _ in found.headings} | set(found.anchors):
             bad.append(f"{page.source.relative_to(ROOT)}: no heading for {href}")

@@ -2,6 +2,7 @@
   "id": "locker",
   "name": "Locked Files",
   "version": "1.0.0",
+  "apiVersion": "1.0.0",
   "author": "Your name",
   "summary": "Downloads files from locker.example that ask for a password in the page.",
   "type": "task",

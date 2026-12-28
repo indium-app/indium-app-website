@@ -9,24 +9,22 @@
   "serialOffset": 0,
   "tool": {
     "repo": "https://github.com/HuJK/indium-download-manager",
-    "commit": "2e7e6d7b7052346488cb3e46ac6b092b83c9ecf0"
+    "commit": "00a4915c169dbbca408ad52e72939f6c6820f2de"
   },
   "lists": [
     {
-      "name": "store",
+      "name": "se",
       "id": "official",
-      "title": "\u5b98\u65b9\u63d2\u4ef6\u76ee\u9304",
-      "description": "Indium SE \u548c\u5b8c\u6574\u7248\u90fd\u80fd\u88dd\u7684\u63d2\u4ef6\u3002",
+      "title": "插件列表(SE)",
       "accepts": ["build"],
       "publicKey": "96M0DV73VoCd3lxAZ/89P6w43pGkzJzRD1CeE4mTS5I=",
       "signingKeySecret": "MARKET_SIGNING_KEY_STORE",
       "expiresDays": 30
     },
     {
-      "name": "full",
-      "id": "official-full",
-      "title": "\u5b98\u65b9\u63d2\u4ef6\u76ee\u9304\uff08\u5ef6\u4f38\uff09",
-      "description": "\u53ea\u6709\u5b8c\u6574\u7248\u80fd\u88dd\u7684\u63d2\u4ef6\u3002",
+      "name": "extra",
+      "id": "official-extra",
+      "title": "插件商店(Extra)",
       "accepts": ["build"],
       "publicKey": "e14R3WKHXcsIDSIf9b8bzPn8JTOnOsnpPu7sRWg0/hA=",
       "signingKeySecret": "MARKET_SIGNING_KEY_FULL",

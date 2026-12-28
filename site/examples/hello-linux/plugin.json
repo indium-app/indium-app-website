@@ -2,6 +2,7 @@
   "id": "hello-linux",
   "name": "Hello (Linux)",
   "version": "1.0.0",
+  "apiVersion": "1.0.0",
   "type": "daemon",
   "runtime": {
     "env": "linux",

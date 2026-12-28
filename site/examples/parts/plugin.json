@@ -2,6 +2,7 @@
   "id": "parts",
   "name": "Split Files",
   "version": "1.0.0",
+  "apiVersion": "1.0.0",
   "author": "Your name",
   "summary": "Downloads files that files.example has cut into parts, and joins them.",
   "type": "task",

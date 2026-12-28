@@ -2,6 +2,7 @@
   "id": "album",
   "name": "Sample Album",
   "version": "1.0.0",
+  "apiVersion": "1.0.0",
   "author": "Your name",
   "summary": "Makes an album link of photos.example into one folder task.",
   "type": "task",

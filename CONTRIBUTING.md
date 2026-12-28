@@ -1,23 +1,23 @@
-# 上架插件
+# 上架說明
 
 一個指令就會編譯、簽章、發 PR。維護者看過、合併，就上架了：
 
 ```sh
-market-tool publish ./my-plugin --store indium-app/indium-app-website --list store --key ~/.ssh/indium-release.pub
+market-tool publish ./my-plugin --store indium-app/indium-app-website --list extra --key ~/.ssh/indium-release.pub
 ```
 
-`store` 是清單的名稱，另一份是 `full`，見[放哪一份清單](#放哪一份清單)。
+`extra` 是清單的名稱，另一份是 `se`，見[兩份清單](#兩份清單)。
 
-## 放哪一份清單
+## 兩份清單
 
-這個目錄有兩份清單，都只收公開原始碼、由我們重新編譯的插件：
+都只收公開原始碼、由我們重新編譯的插件：
 
-| `--list` | 誰看得到 | 放什麼 |
+| `--list` | 網頁 | 放什麼 |
 |---|---|---|
-| `store` | App Store 版和完整版 | 大部分的插件 |
-| `full` | 只有完整版 | 不適合放進 App Store 的，例如下載特定影音網站的內容 |
+| `extra` | [插件商店(Extra)](https://indium-app.github.io/extra/) | 全部的插件都可以送 |
+| `se` | [插件列表(SE)](https://indium-app.github.io/se/) | 適合放進 App Store 的。Indium SE 只看得到這一份 |
 
-不確定就先送 `store`，審查時會告訴你。插件的完整 id 包含清單，所以之後換清單，使用者要重新安裝。
+插件的完整 id 包含清單，所以之後換清單，使用者要重新安裝。
 
 編譯太重、或不公開原始碼的插件，這裡不收，但可以放在[別人架的目錄](README.md)。
 
@@ -108,7 +108,7 @@ market-tool build ./my-plugin --out /tmp/test.tar
 ## 自己編譯的插件
 
 ```sh
-market-tool publish ./my-plugin --prebuilt ./out --store indium-app/indium-app-website --list store --key ~/.ssh/indium-release.pub
+market-tool publish ./my-plugin --prebuilt ./out --store indium-app/indium-app-website --list extra --key ~/.ssh/indium-release.pub
 ```
 
 - `./out` 是編好的資料夾，或 `market-tool pack` 打包好的檔案。`plugin.json` 要在最上層。
@@ -161,10 +161,10 @@ market-tool publish ./my-plugin --prebuilt ./out --store indium-app/indium-app-w
 在 fork 裡簽一版，它會把 `commit` 填好：
 
 ```sh
-market-tool release ./gopeed-extension-xxx --entry lists/store/plugins/xxx.json --key ~/.ssh/indium-release.pub --out ./out
+market-tool release ./gopeed-extension-xxx --entry lists/extra/plugins/xxx.json --key ~/.ssh/indium-release.pub --out ./out
 ```
 
-把 tag 推到 fork，把 `out/xxx.json` 放回 `lists/store/plugins/`，發 PR。
+把 tag 推到 fork，把 `out/xxx.json` 放回 `lists/extra/plugins/`，發 PR。
 
 | `port` 的欄位 | |
 |---|---|
@@ -178,7 +178,7 @@ market-tool release ./gopeed-extension-xxx --entry lists/store/plugins/xxx.json 
 要貼哪些 `pins`，先跑一次，報告會列出來：
 
 ```sh
-market-tool build ./my-script --entry lists/store/plugins/xxx.json --out /tmp/test.tar --report report.md
+market-tool build ./my-script --entry lists/extra/plugins/xxx.json --out /tmp/test.tar --report report.md
 ```
 
 ## 不能用 `publish` 的時候

@@ -1,6 +1,7 @@
 {
   "version": "0.4.0",
-  "from": "https://github.com/HuJK/indium-download-manager/releases/download/v{version}/",
+  "stage": "alpha",
+  "from": "https://github.com/HuJK/indium-download-manager/releases/download/{tag}/",
   "cpus": {"x64": "x64", "arm64": "ARM64"},
   "systems": [
     {"id": "windows", "name": "Windows", "files": [

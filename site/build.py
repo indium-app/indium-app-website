@@ -291,6 +291,8 @@ def downloads():
     """A panel for each system, with its files by CPU. assets/download.js picks the visitor's; without it all are shown."""
     the, words = json.loads((CONTENT / "downloads.json").read_text(encoding="utf-8")), SITE_TEXTS["downloads"]
     left, tabs, panels = dict(the["published"]), "", ""
+    version, stage = the["version"], the["stage"]
+    place = the["from"].format(tag=f"v{version}-{stage}" if stage else f"v{version}")
     for system in the["systems"]:
         name, short, rows = html.escape(system["name"]), html.escape(system.get("short", system["name"])), ""
         for one in system["files"]:
@@ -298,7 +300,7 @@ def downloads():
             for cpu in one.get("cpus", ["any"]) if "file" in one else []:
                 file = one["file"].format(version=the["version"], cpu=cpu)
                 if size := left.pop(file, None):
-                    url = the["from"].format(version=the["version"]) + file
+                    url = place + file
                     got += f'<a class="button quiet" href="{html.escape(url)}" data-cpu="{cpu}">{the["cpus"].get(cpu, words["file"])}<small>{size / 1048576:.0f} MB</small></a>'
             # A source to subscribe to, when there is something in it. (AltStore's own page opens the app: its guide has no other link.)
             if "source" in one and one["of"].format(version=the["version"]) in the["published"]:
@@ -311,7 +313,7 @@ def downloads():
                    f'data-soon="{words["notYet"].format(short)}"><h3>{name}</h3><ul>{rows}</ul>{needs}</div>')
     if left:
         sys.exit(f"downloads.json: published, but of no system: {', '.join(left)}")
-    return f'<div class="downloads"><div class="systems" role="tablist" aria-label="{words["systems"]}" hidden>{tabs}</div><div>{panels}</div></div>'
+    return f'<p class="sub">{version} {stage.capitalize()}</p>'.replace(" </p>", "</p>") + f'<div class="downloads"><div class="systems" role="tablist" aria-label="{words["systems"]}" hidden>{tabs}</div><div>{panels}</div></div>'
 
 
 # ---- The site ----

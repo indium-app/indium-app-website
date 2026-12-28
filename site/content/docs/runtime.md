@@ -58,7 +58,7 @@ indium.apiVersion: string
 
 {{call context.apiVersion}}
 
-App 的 API 版本，現在是 `1.0.0`。函式、事件、`plugin.json` 有更動時增加：
+App 的 API 版本，現在是 `1.0.0`。App 還是 alpha 版的時候固定是它；之後函式、事件、`plugin.json` 有更動時增加：
 
 | | |
 |---|---|

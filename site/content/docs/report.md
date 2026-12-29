@@ -116,7 +116,7 @@ indium.state(state: State): void
 | `'running'` | 執行中 |
 | `'elsewhere'` | 執行中，而且 App 不在前面時也在別的地方繼續，例如伺服器上 |
 | `'completed'` | 完成。先回報 `files` |
-| `'seeding'` | 下載完了，還在上傳。使用者停止時收到 [`onStop`](engine.md#engineonstop) 的 `pause`，任務變成完成 |
+| `'seeding'` | 下載完了，還在上傳。App 重開或回前景後會再執行 [`onStart`](engine.md#engineonstart)，狀態不變。使用者停止時收到 [`onStop`](engine.md#engineonstop) 的 `pause`，任務變成完成 |
 | `{ failed: string }` | 失敗 |
 | `{ needsUser: string }` | 等使用者按繼續。要問問題用 [`indium.prompt`](prompt.md) |
 | `{ needsLogin: string \| true, message?: string }` | 登入過期。使用者登入後自動再開始。值是[帳號](settings.md#accounts)的 id，`true` 是第一個 |

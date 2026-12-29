@@ -53,7 +53,7 @@ bind(fd, (struct sockaddr *)&at, sizeof at);
 listen(fd, 1);
 ```
 
-- 只有 App 連得進來。埠是每個插件自己的，不會和別人衝突。
+- 只有 App 和容器自己連得進來。埠是每個插件自己的，不會和別人衝突。
 - 不能反過來連到 App：`connect` 得到 `ECONNRESET`。
 - 要結束時斷線，同時送 `SIGTERM`，5 秒後強制結束。App 進背景時，`stop` 之後 2 秒斷線。
 
@@ -165,9 +165,9 @@ mount("d_1a2b3c4d", "/mnt/movies", "indium", 0, NULL);
 | 硬碟沒接 | `ENXIO` |
 | 只能讀，但沒有加 `ro`。`mount` 指令會自己加上再試 | `EROFS` |
 | 那裡已經掛了 | `EBUSY` |
-| 其他類型的檔案系統，或不是 root | `EPERM` |
+| `real`、`erofs`、`dbfs`，或不是 root | `EPERM` |
 | `umount` 時還有檔案開著 | `EBUSY` |
-| `umount` 的是 App 掛的 | `EPERM` |
+| `umount` 的是 App 掛的 | `EINVAL` |
 
 ## 影片編解碼
 

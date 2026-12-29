@@ -122,6 +122,7 @@ App 手上的東西交給程式時，程式拿到的是 handle。每種 runtime 
 
 - `id` 只在這個程式裡有效。程式重新啟動後，從同一個地方再拿一次。
 - 東西不見了（網頁關了、使用者收回、硬碟沒接），操作丟出 `InvalidStateError`。
+- App 給任務的 `page` 和 `file` 恢復不了時，`start` 裡還是同一種 handle，其他屬性照舊，`gone` 是原因；沒事時是 `null`。
 - [代號](types.md#代號) `ref` 不是 handle：沒有操作，只能交回去下載，用一次。
 
 要變成各種 runtime 原生的物件，見 [Runtime](runtime.md#handle-變成原生的物件)。
@@ -146,7 +147,15 @@ App 手上的東西交給程式時，程式拿到的是 handle。每種 runtime 
 await indium.tasks.create({ name: tab.title, files: [{ webview: tab }], engine: 'self' });
 ```
 
-- 分頁只有一個，只能轉移，不能複製。使用者確認後就是任務的，使用者看不到它，任務結束時跟著關。
+- 分頁只有一個，只能轉移，不能複製。任務開始後就是任務的，使用者看不到它，任務結束時跟著關。任務排隊時它還在瀏覽器裡。
 - UI 收到 [`tabTransferred`](browser.md#tabtransferred)，之後還能 `evaluate`、`navigate`，不能 `close`、`activate`，也不能再交出去。
-- Task 在 [`start.pages`](engine.md#engineonstart) 拿到它，`given` 是 `true`。暫停時留著；App 重開後就沒有了。
+- Task 在 [`start.pages`](engine.md#engineonstart) 拿到它，`given` 是 `true`。暫停時留著。App 重開過，或排隊時使用者關了它，拿到的 `gone` 不是 `null`：
+
+```js
+indium.engine.onStart(async ({ pages: [page] }) => {
+  if (page.gone) page = await indium.web.open(page.url);
+  …
+});
+```
+
 - Task 的 [`parameters`](manifest.md#parameters) 要有 `webview`。

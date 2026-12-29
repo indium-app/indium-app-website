@@ -194,6 +194,7 @@ indium.fs.info(): {
 | `name` | `string` | 檔名 |
 | `size` | `number` | 位元組 |
 | `type` | `string \| null` | MIME 類型 |
+| `gone` | `string \| null` | 檔案為什麼沒了，見 [handle](types.md#handle) |
 | `read(offset, length)` | `(number, number) => Promise<Uint8Array>` | 讀一段，一次最多 16 MB。到結尾時比較短，超過結尾是空的 |
 | `save(path)` | `(string) => Promise<void>` | 複製到任務資料夾。[`onAdd`](engine.md#engineonadd) 裡不能用 |
 

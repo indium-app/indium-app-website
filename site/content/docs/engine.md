@@ -118,7 +118,7 @@ indium.engine.onStart(fn: (start: StartEvent) => void): void
 | `name` | `string \| null` | 使用者取的名字 |
 | `saved` | `any` | 上次 `indium.save()` 存的，沒有是 `null` |
 | `children` | [`Subtask[]`](subtasks.md#subtask) | 已經有的子任務 |
-| `pages` | [`Page[]`](web.md#page) | 已經有的網頁 |
+| `pages` | [`Page[]`](web.md#page) | 已經有的網頁。交來的分頁恢復不了時也在，[`gone`](types.md#handle) 是原因 |
 | `priority` | [`WantedFile[]`](#wantedfile) | 已經在播的檔案 |
 | `file` | [`PickedFile`](files.md#pickedfile)` \| null` | 使用者選的檔案 |
 | `again` | `string[]` | 使用者要重新下載的檔案，不管 `saved` 怎麼說 |

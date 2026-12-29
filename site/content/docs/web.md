@@ -65,6 +65,7 @@ indium.web.pages(): Promise<Page[]>
 | `loading` | `boolean` | |
 | `given` | `boolean` | 瀏覽器[交來的分頁](types.md#分頁) |
 | `moved` | `boolean` | 已經交給子任務，不能關 |
+| `gone` | `string \| null` | 交來的分頁為什麼沒了，見 [handle](types.md#handle) |
 
 | 函式 | 回傳 | |
 |---|---|---|

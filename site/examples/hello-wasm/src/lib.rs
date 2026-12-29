@@ -18,7 +18,7 @@ impl Guest for Plugin {
     async fn start(begin: Begin) -> Result<(), Error> {
         let name = &begin.files[0].name;
         std::fs::write(format!("{}/{name}", begin.folder), "Hello").map_err(failed)?;
-        let file = report::File { path: name.clone(), size: Some(5), received: None, ready: None, film: None };
+        let file = report::File { path: name.clone(), size: Some(5), received: None, ready: None, film: None, origin: None };
         report::files(&begin.task, &[file]);
         report::state(&begin.task, &report::TaskStatus::Completed);
         Ok(())

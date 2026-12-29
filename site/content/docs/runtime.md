@@ -107,7 +107,7 @@ Task 只有 `engine`，守護進程兩個都有。
 | | |
 |---|---|
 | `engine.add` 的回傳 | `"no"`、`"asIs"`、`{ "files": { "name", "files" } }`、`{ "needsLogin": { "account", "message" } }`、`{ "needsSettings": "…" }` |
-| `report.state` | `"running"`、`"seeding"`、`"completed"`、`{ "failed": "…" }`、`{ "needsUser": "…" }`、`{ "needsLogin": { "account", "message" } }` |
+| `report.state` | `"running"`、`"elsewhere"`、`"seeding"`、`"completed"`、`{ "failed": "…" }`、`{ "needsUser": "…" }`、`{ "needsLogin": { "account", "message" } }` |
 | 檔案 | 網址一定放在 `request` 裡；[代號](types.md#代號)放在 `ref` |
 | 事件 | 種類是外層的名稱：`{ "message": { "data": … } }` |
 | `prompt.web` | 回傳 `{ "page": … }`，或之前的答案 `{ "answer": … }`。看完用 `prompt.end` 關掉，`prompt.closed` 等使用者自己關 |

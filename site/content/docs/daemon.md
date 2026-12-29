@@ -68,7 +68,7 @@ indium.task(id: string): TaskScope
 | 屬性 | |
 |---|---|
 | `id` | |
-| `progress()`、`files()`、`state()`、`save()`、`setFileName()` | [回報](report.md) |
+| `stages()`、`progress()`、`fields()`、`files()`、`state()`、`save()`、`setFileName()` | [回報](report.md) |
 | `create()` | [子任務](subtasks.md) |
 | `ffmpeg()`、`ffprobe()` | [FFmpeg](media.md) |
 | `web`、`prompt` | [背景網頁](web.md)、[提問](prompt.md) |

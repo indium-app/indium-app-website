@@ -23,7 +23,7 @@ description: 請使用者填的欄位，和要登入的網站。App 照宣告畫
 |---|---|---|
 | `settings` | 插件設定頁 | [`indium.settings`](storage.md#settings) |
 | `newTask` | 新增下載視窗，選了這個插件時 | [`onAdd`](engine.md#engineonadd) 的 `options`、[`descriptor.options`](types.md#taskdescriptor) |
-| `taskOptions` | 任務詳細頁 | `descriptor.options`、[`onUpdate`](engine.md#engineonupdate) |
+| `taskOptions` | 任務詳細頁，進度旁的設定按鈕裡 | `descriptor.options`、[`onUpdate`](engine.md#engineonupdate)。用 [`fields`](report.md#fields) 改 |
 | `taskInfo` | 任務詳細頁，只能看 | 用 [`progress`](report.md#progress) 的 `info` 填 |
 
 `options` 裡不一定有預設值，例如使用者選「自動」時。程式裡寫 `options.quality ?? '1080'`。
@@ -41,6 +41,10 @@ description: 請使用者填的欄位，和要登入的網站。App 照宣告畫
 | `required` | `boolean?` | `settings` 裡沒填時，插件標成「需要設定」 |
 | `advanced` | `boolean?` | 收在「顯示詳細資料」裡 |
 | `account` | `string?` | `account` 型的[帳號](#accounts) id |
+| `icon` | `string?` | SF Symbols 的名稱 |
+| `min`、`max`、`step` | `number?` | `number` 的範圍和間隔。`step: 1` 只收整數 |
+| `format` | `'bytes' \| 'rate' \| 'ratio'?` | `taskInfo` 的數字怎麼顯示：大小、每秒的大小、兩位小數 |
+| `always` | `boolean?` | `taskOptions`、`taskInfo` 的欄位在任務完成後也在；`action` 在任務暫停、失敗時也能按 |
 
 ### 種類
 
@@ -50,7 +54,8 @@ description: 請使用者填的欄位，和要登入的網站。App 照宣告畫
 | `select` | 選單 |
 | `secret` | 密碼欄。`settings` 裡的值存在系統的鑰匙圈 |
 | `account` | 登入的一列 |
-| `action` | 按鈕。放在 `taskOptions`，按了送 [`onUpdate`](engine.md#engineonupdate)，值是 `true` |
+| `action` | 按鈕。放在 `taskOptions`，按了送 [`onUpdate`](engine.md#engineonupdate) 的 `action` |
+| `link` | 可以複製和分享的文字。放在 `taskInfo` |
 
 ## `accounts`
 

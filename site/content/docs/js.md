@@ -41,7 +41,7 @@ npx esbuild src/engine.js --bundle --format=iife --outfile=engine.js
 | [`indium.tasks`](tasks.md) | ✓ | | ✓ | `tasks` |
 | [`indium.browser`](browser.md) | ✓ | | ✓ | `web` |
 | [`indium.engine`](engine.md) | | ✓ | ✓ | |
-| [`indium.progress`、`files`、`state`、`save`、`setFileName`](report.md) | | ✓ | `task(id)` | |
+| [`indium.stages`、`progress`、`fields`、`files`、`state`、`save`、`setFileName`](report.md) | | ✓ | `task(id)` | |
 | [`indium.create`](subtasks.md) | | ✓ | `task(id)` | `network` |
 | [`indium.ffmpeg`、`ffprobe`](media.md) | | ✓ | `task(id)` | |
 | [`indium.fs`](files.md) | | ✓ | ✓ | |

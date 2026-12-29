@@ -121,6 +121,8 @@ indium.engine.onStart(fn: (start: StartEvent) => void): void
 | `pages` | [`Page[]`](web.md#page) | 已經有的網頁 |
 | `priority` | [`WantedFile[]`](#wantedfile) | 已經在播的檔案 |
 | `file` | [`PickedFile`](files.md#pickedfile)` \| null` | 使用者選的檔案 |
+| `again` | `string[]` | 使用者要重新下載的檔案，不管 `saved` 怎麼說 |
+| `idle` | `boolean` | 任務沒在跑，啟動程式只為了接下來的 [`onUpdate`](#engineonupdate)。回報別的狀態才會變成執行中 |
 | `choose` | `boolean` | 使用者沒等到清單就建立了任務，要自己選。拿到清單後呼叫 [`indium.prompt.files()`](prompt.md#promptfiles) |
 
 **範例**
@@ -137,12 +139,25 @@ indium.engine.onStart(async ({ descriptor, files, children }) => {
 ## `engine.onUpdate()`
 
 ```ts
-indium.engine.onUpdate(fn: (update: { options: object } | { descriptor: TaskDescriptor }) => void): void
+indium.engine.onUpdate(fn: (update: Update) => void): void
 ```
 
 {{called engine.update}}
 
-使用者改了 [`taskOptions`](settings.md#位置)，或任務的內容換了。沒在跑的任務不會收到，下次在 `start.descriptor` 裡。
+使用者對任務做了什麼。`Update` 一次是一種：
+
+| | |
+|---|---|
+| `{ options }` | 改了 [`taskOptions`](settings.md#位置) 的值 |
+| `{ action }` | 按了 `action` 型的欄位，值是它的 `name` |
+| `{ descriptor }` | 任務的內容換了 |
+| `{ leftOut: string[] }` | 不要這些檔案 |
+| `{ renamed: { from, to } }` | 檔案改名 |
+| `{ again: string[] }` | 重新下載這些檔案。原本的已經刪掉 |
+
+- 檔案是任務資料夾裡的位置。最後三種要宣告 [`handles`](manifest.md#handles)。
+- 沒在跑的任務，改的值下次在 `start.descriptor`，要重新下載的在 `start.again`。
+- 有 [`always`](settings.md#field) 的欄位，任務沒在跑時也會啟動程式：先呼叫 `onStart`（`idle` 是 `true`），再呼叫這個。只有一個檔案的任務，這時任務資料夾是空的。
 
 ## `engine.onChild()`
 
@@ -179,7 +194,7 @@ indium.engine.onPriority(fn: (event: { files: WantedFile[] }) => void): void
 
 {{called engine.priority}}
 
-有人在播任務裡的檔案，說明先後順序。
+有人在播任務裡的檔案，或要先下載其中幾個，說明先後順序。
 
 - 只影響先後，不影響結果。先抓這裡列的，再回來補其他的；還有缺就不能說完成。
 - 每次都是全部。這次沒列的就不急了，空的表示沒有人在播。
@@ -189,14 +204,22 @@ indium.engine.onPriority(fn: (event: { files: WantedFile[] }) => void): void
 ## `engine.onStop()`
 
 ```ts
-indium.engine.onStop(fn: (stop: { reason: 'pause' | 'background' | 'cancel' }) => void): void
+indium.engine.onStop(fn: (stop: StopEvent) => void): void
 ```
 
 {{called engine.stop}}
 
 要停了。有 5 秒收尾，進背景時 2 秒。
 
-這時回報已經沒有作用，包括 `indium.save()`。進背景時子任務還在抓的，不會收到。
+| 屬性 | 型別 | |
+|---|---|---|
+| `reason` | `'pause' \| 'background' \| 'cancel'` | `cancel` 是任務被刪除 |
+| `deleteFiles` | `boolean` | `cancel` 才有。使用者要連檔案一起刪 |
+| `descriptor`、`saved` | | `cancel` 才有。和 [`onStart`](#engineonstart) 的一樣 |
+
+- 這時回報已經沒有作用，包括 `indium.save()`。
+- 進背景時子任務還在抓的，不會收到。
+- 宣告 [`handles: ["remove"]`](manifest.md#handles) 時，沒在跑的任務被刪除也會收到，有 30 秒。用來刪掉留在別處的東西。
 
 ## `AddRequest`
 
@@ -215,7 +238,7 @@ indium.engine.onStop(fn: (stop: { reason: 'pause' | 'background' | 'cancel' }) =
 | 屬性 | 型別 | |
 |---|---|---|
 | `path` | `string` | |
-| `rank` | `number` | `1` 正在播，`2` 接著要播 |
+| `rank` | `number` | `1` 正在播，`2` 接著要播，`3` 使用者要先下載 |
 | `ranges` | `[number, number][]` | 接下來要用的位元組，不含結束，急的在前。可能包括已經有的，也可能超過結尾 |
 | `times` | `[number, number][]` | 同一件事，單位是秒，照影片自己的時間。不知道多大的檔案看這個 |
 

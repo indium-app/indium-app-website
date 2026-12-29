@@ -125,6 +125,19 @@ description: 宣告：你是誰、認得什麼、能做什麼。放在插件資�
 }
 ```
 
+## `handles`
+
+下載到一半時使用者還能做什麼。寫在 [`engine`](#engine) 或 [`runtime`](#runtime)，收到時是 [`onUpdate`](engine.md#engineonupdate)。
+
+| 值 | |
+|---|---|
+| `"leaveOut"` | 不要其中幾個檔案 |
+| `"rename"` | 改檔名 |
+| `"again"` | 重新下載其中幾個檔案 |
+| `"remove"` | 沒在跑的任務被刪除時，也要收到 [`onStop`](engine.md#engineonstop) |
+
+已經完成的檔案，不用宣告也能刪除和改名。
+
 ## `operation`
 
 [UI](ui.md)。
@@ -176,6 +189,7 @@ description: 宣告：你是誰、認得什麼、能做什麼。放在插件資�
 | `accepts` | [`Accepts`](#accepts) | 認得的連結。不寫就只收自己的 UI 交來的，和使用者在新增下載視窗選的 |
 | `parameters` | [`Parameter[]`](#parameters) | 一個任務收什麼 |
 | `newTask` | [`Field[]`](settings.md#field) | 新增下載視窗的欄位 |
+| `handles` | `string[]` | [下載到一半還能做什麼](#handles) |
 | `permissions` | [`Permissions`](permissions.md) | |
 
 ## `runtime`
@@ -186,7 +200,7 @@ description: 宣告：你是誰、認得什麼、能做什麼。放在插件資�
 |---|---|---|
 | `env` | `'js' \| 'wasm' \| 'linux'` | 預設 `js` |
 | `entry` | `string` | 程式的檔名。`linux` 不用 |
-| `accepts`、`parameters`、`newTask` | | 和 [`engine`](#engine) 的一樣。`parameters` 一定要有 `firewall` |
+| `accepts`、`parameters`、`newTask`、`handles` | | 和 [`engine`](#engine) 的一樣。`parameters` 一定要有 `firewall` |
 | `pages`、`browser`、`scripts` | | 和 [`operation`](#operation) 的一樣 |
 | `permissions` | [`Permissions`](permissions.md) | |
 

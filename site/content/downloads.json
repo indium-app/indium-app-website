@@ -51,10 +51,25 @@
           "entitlements": [],
           "privacy": {"NSLocalNetworkUsageDescription": "For downloading files on your local network, or when a plug-in you allowed connects to a device on it."}
         },
-        "versions": []
+        "versions": [{"version": "0.4.0", "buildVersion": "4", "date": "2026-12-30T01:39:31Z", "downloadURL": "https://github.com/HuJK/indium-download-manager/releases/download/v0.4.0-alpha/Indium-0.4.0-ios.ipa", "size": 32292992, "minOSVersion": "17.0", "marketingVersion": "0.4.0 alpha", "sha256": "7ee91cc26e498e09ed87478437a4bebf103c4026417b2a9919e43f8d26c44598"}]
       }
     ],
     "news": []
   },
-  "published": {}
+  "published": {
+    "Indium-0.4.0-android-arm64.apk": 140667024,
+    "Indium-0.4.0-ios.ipa": 32292992,
+    "Indium-0.4.0-linux-arm64.AppImage": 246401544,
+    "Indium-0.4.0-linux-arm64.deb": 106707452,
+    "Indium-0.4.0-linux-arm64.flatpak": 107024360,
+    "Indium-0.4.0-linux-arm64.rpm": 115408054,
+    "Indium-0.4.0-linux-x64.AppImage": 259303928,
+    "Indium-0.4.0-linux-x64.deb": 114226652,
+    "Indium-0.4.0-linux-x64.flatpak": 114396512,
+    "Indium-0.4.0-linux-x64.rpm": 120296830,
+    "Indium-0.4.0-windows-arm64-portable.zip": 146335415,
+    "Indium-0.4.0-windows-arm64-setup.exe": 117392224,
+    "Indium-0.4.0-windows-x64-portable.zip": 158427673,
+    "Indium-0.4.0-windows-x64-setup.exe": 126147262
+  }
 }

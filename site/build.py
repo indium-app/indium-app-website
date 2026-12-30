@@ -322,7 +322,7 @@ def main(out):
     out.mkdir(parents=True, exist_ok=True)
     pages = {}
     for source in sorted(CONTENT.rglob("*")):
-        if source.suffix in (".md", ".html") and source != CONTENT / "layout.html":
+        if source.suffix in (".md", ".html") and not source.name.startswith("layout"):
             page = Page(source, source.relative_to(CONTENT).with_suffix("").as_posix())
             pages[page.target] = page
     listed = [target for _, targets in DOCS for target in targets]
@@ -363,7 +363,7 @@ def main(out):
             page.anchors.update({a: 1 for a in re.findall(r'id="([^"]+)"', page.text)})
 
     bodies["index"] = bodies["index"].replace("{{downloads}}", downloads())
-    layout = (CONTENT / "layout.html").read_text(encoding="utf-8")
+    layouts = {language: (CONTENT / name).read_text(encoding="utf-8") for language, name in (("", "layout.html"), ("en", "layout-en.html"))}
     for page in pages.values():
         title = page.meta.get("title") or next((t for level, _, t in page.headings if level == 1), None)
         if not title:
@@ -382,7 +382,7 @@ def main(out):
             "section": page.url.split("/")[1] or "home",
             "body": body,
         }
-        text = re.sub(r"\{\{(\w+)\}\}", lambda m: values[m[1]], layout)
+        text = re.sub(r"\{\{(\w+)\}\}", lambda m: values[m[1]], layouts[page.meta.get("lang", "")])
         text = text.replace(f'data-section="{values["section"]}"', 'aria-current="page"')
         file = out / page.url.strip("/") / "index.html"
         file.parent.mkdir(parents=True, exist_ok=True)

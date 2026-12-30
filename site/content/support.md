@@ -4,6 +4,8 @@ description: 常見問題，以及怎麼回報 Indium 或插件的問題。
 ---
 # 支援
 
+[English](en/support.md)
+
 ## 常見問題
 
 ### 怎麼安裝插件

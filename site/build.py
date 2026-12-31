@@ -292,8 +292,7 @@ def downloads(changes):
     `changes` is the page of what is new, which has to know the version that is offered here."""
     the, words = json.loads((CONTENT / "downloads.json").read_text(encoding="utf-8")), SITE_TEXTS["downloads"]
     left, tabs, panels = dict(the["published"]), "", ""
-    version, stage = the["version"], the["stage"]
-    place = the["from"].format(tag=f"v{version}-{stage}" if stage else f"v{version}")
+    version, place = the["version"], the["from"].format(tag=the["tag"])
     for system in the["systems"]:
         name, short, rows = html.escape(system["name"]), html.escape(system.get("short", system["name"])), ""
         for one in system["files"]:
@@ -314,10 +313,9 @@ def downloads(changes):
                    f'data-soon="{words["notYet"].format(short)}"><h3>{name}</h3><ul>{rows}</ul>{needs}</div>')
     if left:
         sys.exit(f"downloads.json: published, but of no system: {', '.join(left)}")
-    if f"{version} {stage}".strip() not in [text for level, _, text in changes.headings if level == 2]:
-        sys.exit(f"{changes.source.relative_to(ROOT)} has nothing about {version} {stage}".strip())
-    shown = f"{version} {stage.capitalize()}".strip()
-    return f'<p class="sub">{shown}・<a href="{changes.url}">{words["changes"]}</a></p>' + f'<div class="downloads"><div class="systems" role="tablist" aria-label="{words["systems"]}" hidden>{tabs}</div><div>{panels}</div></div>'
+    if version not in [text for level, _, text in changes.headings if level == 2]:
+        sys.exit(f"{changes.source.relative_to(ROOT)} has nothing about {version}")
+    return f'<p class="sub">{version}・<a href="{changes.url}">{words["changes"]}</a></p>' + f'<div class="downloads"><div class="systems" role="tablist" aria-label="{words["systems"]}" hidden>{tabs}</div><div>{panels}</div></div>'
 
 
 # ---- The site ----

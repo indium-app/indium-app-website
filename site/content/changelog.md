@@ -4,7 +4,7 @@ description: Indium 每一版改了什麼。
 ---
 # 更新紀錄
 
-## 0.4.2 alpha
+## 0.4.2
 
 2027-01-01・[GitHub](https://github.com/HuJK/indium-download-manager/releases/tag/v0.4.2-alpha)
 
@@ -12,7 +12,7 @@ description: Indium 每一版改了什麼。
 - 移除插件時，它的視窗和設定頁會一起關掉。
 - Android：打開 App 之後還沒用過的插件，移除時也會刪掉它的網站資料。
 
-## 0.4.1 alpha
+## 0.4.1
 
 2026-12-31・[GitHub](https://github.com/HuJK/indium-download-manager/releases/tag/v0.4.1-alpha)
 
@@ -23,7 +23,7 @@ description: Indium 每一版改了什麼。
 - 「關於」加上隱私權政策。
 - Android 的安裝檔可以[從原始碼重現編譯](https://github.com/HuJK/indium-download-manager/blob/main/Android/README.md)，每個位元組都相同。
 
-## 0.4.0 alpha
+## 0.4.0
 
 2026-12-30・[GitHub](https://github.com/HuJK/indium-download-manager/releases/tag/v0.4.0-alpha)
 

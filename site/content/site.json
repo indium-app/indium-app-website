@@ -1,6 +1,12 @@
 {
   "title": "{0}・Indium",
-  "downloads": {"systems": "系統", "get": "下載 {0} 版", "soon": "即將推出", "notYet": "{0} 版即將推出", "file": "下載", "source": "加入來源", "changes": "更新紀錄"},
+  "site": {
+    "code": "zh", "lang": "zh-Hant-TW", "name": "中文",
+    "navigation": "網站", "download": "下載", "features": "特色", "questions": "常見問題", "documentation": "文件",
+    "footer": "頁尾", "support": "支援", "privacy": "隱私權", "changelog": "更新紀錄", "listSE": "插件列表(SE)", "listExtra": "插件商店(Extra)",
+    "licence": "Indium 是自由軟體，以 GNU GPL 第 3 版授權。iPhone、iPad、App Store 是 Apple Inc. 的商標。"
+  },
+  "downloads": {"systems": "系統", "get": "下載 {0} 版", "soon": "即將推出", "notYet": "{0} 版即將推出", "file": "下載", "source": "加入來源", "changes": "更新紀錄", "dot": "・"},
   "docs": [
     ["", ["docs/index", "docs/start"]],
     ["1 宣告", ["docs/manifest", "docs/permissions", "docs/settings", "docs/locales"]],
@@ -28,40 +34,41 @@
     "app": "Indium",
     "left": "互動",
     "right": "IO",
-    "plugin": {"name": "你的插件", "to": "docs/package", "tip": "一個資料夾，打包後給別人安裝。"},
+    "plugin": {"name": "插件", "to": "docs/package", "tip": "一個資料夾，裡面有宣告、程式和畫面。打包後可以給別人安裝。"},
     "program": {
       "name": "程式",
       "to": "docs/runtime",
-      "tip": "跑在沙盒裡，要做的事都經過 App。",
-      "runs": [["JS", "docs/js", "一個 JS 檔，註冊函式。先選這個。"], ["WASM", "docs/wasm", "Rust、Go 等編譯的程式，適合大量計算。"], ["Linux", "docs/linux", "一個 arm64 容器，跑現成的程式。"]],
+      "tip": "程式在沙盒裡執行，對外的操作都經過 App。",
+      "runs": [["JS", "docs/js", "一個 JavaScript 檔案，適合大部分的插件。"], ["WASM", "docs/wasm", "用 Rust、Go 等語言編譯的程式，適合大量計算。"], ["Linux", "docs/linux", "一個 arm64 的 Linux 容器，用來執行現成的程式。"]],
       "parts": [
-        {"name": "UI", "about": "整個插件一份", "to": "docs/ui", "tip": "畫面背後的程式。畫面開著時才跑。"},
-        {"name": "Task", "about": "每個任務一份", "to": "docs/engine", "tip": "解析連結、下載。任務進行時才跑。"},
-        {"name": "守護進程", "about": "一支做全部", "to": "docs/daemon", "tip": "代替 UI 和 Task，所有任務共用一支程式。"},
-        {"name": "網頁腳本", "about": "跑在網頁裡", "to": "docs/scripts", "tip": "放進網頁的 JavaScript，看得到網頁的內容。"}
+        {"name": "UI", "about": "整個插件一份", "to": "docs/ui", "tip": "畫面背後的程式，在畫面開著時執行。"},
+        {"name": "Task", "about": "每個任務一份", "to": "docs/engine", "tip": "負責解析連結和下載，在任務進行時執行。"},
+        {"name": "守護進程", "about": "負責所有工作", "to": "docs/daemon", "tip": "取代 UI 和 Task，由一支程式處理畫面和所有任務。"},
+        {"name": "網頁腳本", "about": "在網頁裡執行", "to": "docs/scripts", "tip": "放進網頁的 JavaScript，可以讀取和修改網頁的內容。"}
       ]
     },
     "blocks": [
-      {"at": "declare", "by": "you", "name": "`plugin.json`", "about": "認得什麼、要什麼權限", "to": "docs/manifest", "tip": "告訴 App 什麼時候找你，和你能做什麼。"},
-      {"at": "screen", "name": "畫面", "about": "頁面、瀏覽器", "to": "docs/screen", "tip": "顯示你的頁面和網站，把使用者的操作交給你。"},
-      {"at": "task", "name": "任務", "about": "下載清單", "to": "docs/task", "tip": "把使用者要下載的交給你，收你的進度和檔案。"},
-      {"at": "prompt", "name": "提問", "about": "表單、選檔案", "to": "docs/prompt", "tip": "替你問使用者，把答案交給你。"},
-      {"at": "data", "name": "資料", "about": "設定、儲存、登入", "to": "docs/storage", "tip": "使用者的設定和登入，和你自己記的東西。"},
-      {"at": "network", "name": "網路", "about": "經過防火牆", "to": "docs/network", "tip": "替你連線，只連得到宣告過的主機。"},
-      {"at": "files", "name": "檔案", "about": "任務的資料夾", "to": "docs/files", "tip": "任務的資料夾，和使用者選的檔案、資料夾。"},
-      {"at": "speed", "name": "加速", "about": "影音、加密", "to": "docs/media", "tip": "用手機的硬體轉檔、加密。"}
+      {"at": "declare", "by": "you", "name": "`plugin.json`", "about": "處理的連結、需要的權限", "to": "docs/manifest", "tip": "插件的宣告，說明 App 什麼時候要呼叫插件，以及插件能做什麼。"},
+      {"at": "screen", "name": "畫面", "about": "頁面、瀏覽器", "to": "docs/screen", "tip": "顯示插件的頁面和網站，並把使用者的操作交給程式。"},
+      {"at": "task", "name": "任務", "about": "下載清單", "to": "docs/task", "tip": "把要下載的內容交給程式，並接收進度和檔案。"},
+      {"at": "prompt", "name": "提問", "about": "表單、選檔案", "to": "docs/prompt", "tip": "由 App 詢問使用者，再把答案交給程式。"},
+      {"at": "data", "name": "資料", "about": "設定、儲存、登入", "to": "docs/storage", "tip": "使用者的設定和登入，以及程式自己保存的資料。"},
+      {"at": "network", "name": "網路", "about": "經過防火牆", "to": "docs/network", "tip": "程式只能連到宣告過的主機。"},
+      {"at": "files", "name": "檔案", "about": "任務的資料夾", "to": "docs/files", "tip": "任務的資料夾，以及使用者選擇的檔案和資料夾。"},
+      {"at": "speed", "name": "加速", "about": "影音、加密", "to": "docs/media", "tip": "使用裝置的硬體轉檔和加密。"}
     ],
     "edges": [
-      {"at": "start", "in": "啟動", "to": "docs/runtime#啟動", "tip": "JS 執行檔案，WASM 載入元件，Linux 開一個容器。"},
-      {"at": "screen", "in": "請求、事件", "out": "頁面、操作", "to": "docs/screen#怎麼接", "tip": "JS 註冊函式，WASM 匯出函式，Linux 收 JSON。"},
-      {"at": "task", "in": "連結、選項", "out": "檔案、進度", "to": "docs/task#怎麼接", "tip": "JS 註冊函式，WASM 匯出函式，Linux 收 JSON。"},
-      {"at": "prompt", "in": "答案", "out": "問題", "to": "docs/prompt#怎麼接", "tip": "三種都是呼叫後等答案。"},
-      {"at": "data", "in": "讀", "out": "存", "to": "docs/storage#怎麼接", "tip": "三種都有函式，Linux 的設定還能當檔案讀。"},
-      {"at": "network", "in": "回應", "out": "請求", "to": "docs/network#怎麼接", "tip": "JS 用 fetch，WASM 用 WASI，Linux 用系統的 socket。"},
-      {"at": "files", "in": "讀", "out": "寫", "to": "docs/files#怎麼接", "tip": "JS 用 indium.fs，WASM 用 WASI，Linux 是一般的檔案。"},
-      {"at": "speed", "in": "結果", "out": "工作", "to": "docs/media#怎麼接", "tip": "JS 和 WASM 用 FFmpeg，Linux 用 V4L2 裝置。"}
+      {"at": "start", "in": "啟動", "to": "docs/runtime#啟動", "tip": "JS 執行檔案，WASM 載入元件，Linux 啟動容器。"},
+      {"at": "screen", "in": "請求、事件", "out": "頁面、操作", "to": "docs/screen#串接方式", "tip": "JS 註冊函式，WASM 匯出函式，Linux 接收 JSON。"},
+      {"at": "task", "in": "連結、選項", "out": "檔案、進度", "to": "docs/task#串接方式", "tip": "JS 註冊函式，WASM 匯出函式，Linux 接收 JSON。"},
+      {"at": "prompt", "in": "答案", "out": "問題", "to": "docs/prompt#串接方式", "tip": "三種 runtime 都是呼叫函式後等待答案。"},
+      {"at": "data", "in": "讀取", "out": "保存", "to": "docs/storage#串接方式", "tip": "三種 runtime 都有對應的函式，Linux 還能把設定當成檔案讀取。"},
+      {"at": "network", "in": "回應", "out": "請求", "to": "docs/network#串接方式", "tip": "JS 使用 fetch，WASM 使用 WASI，Linux 使用系統的 socket。"},
+      {"at": "files", "in": "讀取", "out": "寫入", "to": "docs/files#串接方式", "tip": "JS 使用 indium.fs，WASM 使用 WASI，Linux 是一般的檔案。"},
+      {"at": "speed", "in": "結果", "out": "工作", "to": "docs/media#串接方式", "tip": "JS 和 WASM 使用 FFmpeg，Linux 使用 V4L2 裝置。"}
     ],
-    "how": "怎麼接"
+    "colon": "：",
+    "how": "串接方式"
   },
   "moved": {
     "docs/architecture": "docs/index",
@@ -76,11 +83,23 @@
     "docs/gopeed": "docs/compat",
     "docs/userscript": "docs/compat#userjs"
   },
-  "onThisPage": "這一頁",
+  "renamed": {
+    "怎麼接": "串接方式", "任務怎麼跑": "任務的流程", "要寫哪些": "需要撰寫的部分", "範圍": "執行環境之間的關係", "下載真的檔案": "下載實際的檔案", "接下來": "後續閱讀",
+    "三層": "三層規則", "每一區怎麼接": "各部分的串接方式", "app-呼叫你的": "app-呼叫的函式", "你的程式呼叫的": "程式呼叫的函式", "和-js-不一樣的寫法": "和-js-的差異",
+    "handle-變成原生的物件": "handle-和原生物件", "接上-app": "和-app-溝通", "要編譯的插件": "需要編譯的插件", "自己編譯的插件": "由作者編譯的插件", "第一次準備": "首次上架的準備",
+    "三種插件": "插件的三種類型", "維護者會看什麼": "審查的項目", "金鑰掉了": "金鑰遺失", "別人的-gopeed-擴充和使用者腳本": "上架其他人的-gopeed-擴充和使用者腳本", "不能用-publish-的時候": "不使用-publish-發佈",
+    "怎麼運作": "運作方式", "架設": "架設步驟", "網站放在另一個-repo": "把網頁放在另一個儲存庫", "鏡像例如中國大陸": "鏡像", "金鑰外洩或輪替": "更換金鑰", "守護進程型每個任務的防火牆": "守護進程和任務的防火牆",
+    "插件目錄範本": "架設插件目錄", "上架前": "上架之前的檢查", "做成一個檔案": "打包成一個檔案", "每種-runtime-要放什麼": "各種-runtime-需要的檔案", "裝到-app-測試": "安裝到-app-測試",
+    "app-會連到哪裡": "app-連線的對象", "存在你裝置上的東西": "保存在裝置上的內容", "這個網站": "本網站", "問題": "聯絡方式",
+    "怎麼安裝插件": "如何安裝插件", "離開-app-後下載停了": "離開-app-後下載停止", "選資料夾時有些是灰色的": "選擇資料夾時部分資料夾是灰色的",
+    "插件寫著需要登入": "插件顯示需要登入", "插件寫著已下架或版本已撤銷": "插件顯示已下架或版本已撤銷", "為什麼-indium-se-不能下載種子和-ed2k": "indium-se-不能下載種子和-ed2k"
+  },
+  "comma": "、",
+  "onThisPage": "本頁內容",
   "type": "型別",
   "default": "預設 {0}",
   "interface": "介面",
-  "callsHeading": "你的程式呼叫的",
+  "callsHeading": "程式呼叫的函式",
   "documentation": "手冊",
   "contents": "手冊目錄",
   "previous": "← {0}",

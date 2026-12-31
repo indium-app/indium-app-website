@@ -1,0 +1,94 @@
+{
+  "title": "{0} - Indium",
+  "site": {
+    "code": "en", "lang": "en", "name": "English",
+    "navigation": "Site", "download": "Download", "features": "Features", "questions": "FAQ", "documentation": "Docs",
+    "footer": "Footer", "support": "Support", "privacy": "Privacy", "changelog": "Changelog", "listSE": "Plug-in List (SE)", "listExtra": "Plug-in Store (Extra)",
+    "licence": "Indium is free software under the GNU GPL, version 3. iPhone, iPad and App Store are trademarks of Apple Inc."
+  },
+  "downloads": {
+    "systems": "Systems", "get": "Download for {0}", "soon": "Coming soon", "notYet": "Coming soon for {0}", "file": "Download", "source": "Add Source", "changes": "Changelog", "dot": " · ",
+    "texts": {
+      "安裝程式": "Installer", "可攜版": "Portable", "macOS 14 以上，Apple 晶片": "macOS 14 or later, Apple silicon", "Android 10 以上": "Android 10 or later",
+      "iPhone、iPad": "iPhone, iPad", "iOS 17、iPadOS 17 以上": "iOS 17, iPadOS 17 or later", "App Store（Indium SE）": "App Store (Indium SE)"
+    }
+  },
+  "docs": [
+    ["", ["docs/index", "docs/start"]],
+    ["1 Declaration", ["docs/manifest", "docs/permissions", "docs/settings", "docs/locales"]],
+    ["2 Program", ["docs/ui", "docs/engine", "docs/daemon", "docs/scripts"]],
+    [
+      "3 App",
+      [
+        "docs/screen",
+        ["docs/browser", "docs/web"],
+        "docs/task",
+        ["docs/tasks", "docs/report", "docs/subtasks"],
+        "docs/prompt",
+        "docs/storage",
+        "docs/network",
+        "docs/files",
+        "docs/media",
+        "docs/types"
+      ]
+    ],
+    ["4 Runtime", ["docs/runtime", ["docs/js", "docs/wasm", "docs/linux"], "docs/compat"]],
+    ["5 Packaging", ["docs/package", "docs/publish", "docs/directory"]]
+  ],
+  "map": {
+    "name": "Architecture",
+    "app": "Indium",
+    "left": "Interaction",
+    "right": "IO",
+    "plugin": {"name": "Plug-in", "to": "docs/package", "tip": "A folder with a declaration, programs and pages. It is packed for others to install."},
+    "program": {
+      "name": "Program",
+      "to": "docs/runtime",
+      "tip": "The program runs in a sandbox. Everything it does outside goes through the app.",
+      "runs": [["JS", "docs/js", "One JavaScript file. It suits most plug-ins."], ["WASM", "docs/wasm", "A program compiled from Rust, Go or another language, for heavy computation."], ["Linux", "docs/linux", "An arm64 Linux container that runs existing programs."]],
+      "parts": [
+        {"name": "UI", "about": "one per plug-in", "to": "docs/ui", "tip": "The program behind the pages. It runs while a page is open."},
+        {"name": "Task", "about": "one per task", "to": "docs/engine", "tip": "It resolves links and downloads. It runs while the task is active."},
+        {"name": "Daemon", "about": "one for everything", "to": "docs/daemon", "tip": "It replaces UI and Task: one program handles the pages and every task."},
+        {"name": "Page script", "about": "runs in web pages", "to": "docs/scripts", "tip": "JavaScript that is placed in web pages and can read and change their content."}
+      ]
+    },
+    "blocks": [
+      {"at": "declare", "by": "you", "name": "`plugin.json`", "about": "links it handles, permissions", "to": "docs/manifest", "tip": "The declaration. It states when the app calls the plug-in and what the plug-in may do."},
+      {"at": "screen", "name": "Screen", "about": "pages, browser", "to": "docs/screen", "tip": "Shows the plug-in's pages and websites, and passes the user's actions to the program."},
+      {"at": "task", "name": "Tasks", "about": "download list", "to": "docs/task", "tip": "Passes what to download to the program, and receives progress and files."},
+      {"at": "prompt", "name": "Prompts", "about": "forms, file choice", "to": "docs/prompt", "tip": "The app asks the user and passes the answer to the program."},
+      {"at": "data", "name": "Data", "about": "settings, storage, login", "to": "docs/storage", "tip": "The user's settings and logins, and what the program stores itself."},
+      {"at": "network", "name": "Network", "about": "behind a firewall", "to": "docs/network", "tip": "The program can only connect to declared hosts."},
+      {"at": "files", "name": "Files", "about": "the task's folder", "to": "docs/files", "tip": "The task's folder, and files and folders that the user chose."},
+      {"at": "speed", "name": "Acceleration", "about": "media, encryption", "to": "docs/media", "tip": "Converts media and encrypts with the hardware of the device."}
+    ],
+    "edges": [
+      {"at": "start", "in": "Start", "to": "docs/runtime#start", "tip": "JS runs the file, WASM loads the component, Linux starts the container."},
+      {"at": "screen", "in": "events", "out": "pages", "to": "docs/screen#integration", "tip": "JS registers functions, WASM exports functions, Linux receives JSON."},
+      {"at": "task", "in": "links", "out": "progress", "to": "docs/task#integration", "tip": "JS registers functions, WASM exports functions, Linux receives JSON."},
+      {"at": "prompt", "in": "answers", "out": "questions", "to": "docs/prompt#integration", "tip": "In every runtime the program calls a function and waits for the answer."},
+      {"at": "data", "in": "read", "out": "store", "to": "docs/storage#integration", "tip": "Every runtime has functions for it. Linux can also read settings as files."},
+      {"at": "network", "in": "responses", "out": "requests", "to": "docs/network#integration", "tip": "JS uses fetch, WASM uses WASI, Linux uses the system's sockets."},
+      {"at": "files", "in": "read", "out": "write", "to": "docs/files#integration", "tip": "JS uses indium.fs, WASM uses WASI, Linux has ordinary files."},
+      {"at": "speed", "in": "results", "out": "jobs", "to": "docs/media#integration", "tip": "JS and WASM use FFmpeg, Linux uses V4L2 devices."}
+    ],
+    "colon": ": ",
+    "how": "integration"
+  },
+  "renamed": {
+    "what-is-kept-on-your-device": "what-is-kept-on-the-device", "how-do-i-install-a-plug-in": "how-to-install-a-plug-in", "where-are-my-downloads": "where-downloaded-files-are",
+    "why-did-a-download-stop-when-i-left-the-app": "downloads-stop-after-leaving-the-app", "why-are-some-folders-gray-when-i-choose-where-to-save": "some-folders-are-gray-when-choosing-a-folder",
+    "a-plug-in-says-that-i-need-to-sign-in": "a-plug-in-shows-sign-in-needed", "how-do-i-restore-purchases-in-indium-se": "how-to-restore-purchases-in-indium-se", "report-a-problem": "reporting-a-problem"
+  },
+  "comma": ", ",
+  "onThisPage": "On this page",
+  "type": "Type",
+  "default": "default {0}",
+  "interface": "Interface",
+  "callsHeading": "functions-the-program-calls",
+  "documentation": "Manual",
+  "contents": "Contents",
+  "previous": "← {0}",
+  "next": "{0} →"
+}

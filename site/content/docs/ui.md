@@ -1,38 +1,37 @@
 ---
 title: UI
 nav: UI
-description: 插件的畫面和它背後的程式。整個插件一份。
+description: 插件的頁面，以及頁面背後的程式。整個插件共用一份。
 ---
 # UI
 
-| 你拿到 | 你給 |
-|---|---|
-| 頁面的請求 | 回答 |
-| 設定改了、任務換了狀態、瀏覽器的事件 | 新任務、提問、要開的網頁 |
+UI 是使用者操作插件的地方，由兩個部分組成：頁面是插件裡的 HTML，程式則在背後回應頁面的請求。頁面用 `fetch('/api/…')` 把請求交給程式，程式再呼叫 `indium.*` 執行工作，例如保存資料或建立任務。
 
-| | |
+程式除了頁面的請求，還會收到設定變更、任務狀態改變和瀏覽器的事件。
+
+| 項目 | 內容 |
 |---|---|
 | 宣告 | [`operation`](manifest.md#operation) |
 | runtime | [`js`](js.md) |
-| 可以用 | [瀏覽器](browser.md)、[背景網頁](web.md)、[建立任務](tasks.md)、[提問](prompt.md)、[資料](storage.md)、[網路](network.md) |
+| 可用的功能 | [瀏覽器](browser.md)、[背景網頁](web.md)、[建立任務](tasks.md)、[提問](prompt.md)、[資料](storage.md)、[網路](network.md) |
 
-畫面是插件裡的 HTML。畫面用 `fetch('/api/…')` 找你的程式，程式呼叫 `indium.*` 做事。
+頁面有以下的限制：
 
-- 畫面只能載入插件自己的檔案，沒有 `indium`，也不能連網。
-- 要顯示網站，用[瀏覽器](browser.md)，或把[畫面設成一個網址](manifest.md#page)。
-- 要下載，呼叫 [`tasks.create()`](tasks.md#taskscreate)。
+- 頁面只能載入插件自己的檔案。頁面裡沒有 `indium`，也不能連線。
+- 要顯示網站時，使用[瀏覽器](browser.md)，或把[頁面的內容設為一個網址](manifest.md#page)。
+- 要下載檔案時，由程式呼叫 [`tasks.create()`](tasks.md#taskscreate)。
 
 {{summary}}
 
 ## 生命週期
 
-畫面或分頁打開時啟動，最後一個關掉後結束。算開著的有：
+UI 的程式在頁面或分頁打開時啟動，在最後一個關閉後結束。以下的情況都視為仍在使用中：
 
-- 插件的畫面、瀏覽器的分頁，包括[交給任務的](types.md#分頁)；
-- 等使用者回答的提問和新增下載視窗；
-- 還沒回答完的請求和事件。
+- 插件的頁面或瀏覽器的分頁開著，包括[轉移給任務的分頁](types.md#分頁)；
+- 提問或新增下載視窗正在等待使用者回答；
+- 還有請求或事件沒有處理完。
 
-要留著的東西放 [`indium.storage`](storage.md)。
+程式結束時，變數的內容會消失。需要保留的內容應該存放在 [`indium.storage`](storage.md)。
 
 ## `operation.onRequest()`
 
@@ -42,31 +41,31 @@ indium.operation.onRequest(fn: (request: PageRequest) => any): void
 
 {{called daemon.request}}
 
-回答畫面對 `/api/…` 的請求。
+註冊處理頁面請求的函式。頁面對 `/api/…` 發出請求時，App 會呼叫這個函式，並把回傳值交給頁面。
 
 **參數** `PageRequest`
 
-| 屬性 | 型別 | |
+| 屬性 | 型別 | 說明 |
 |---|---|---|
-| `method` | `string` | |
-| `path` | `string` | 例如 `/api/links` |
-| `query` | `string \| null` | `?` 後面的文字，用 `new URLSearchParams(query ?? '')` 讀 |
-| `headers` | `object` | |
-| `body` | `string \| null` | 最多 8 MB |
-| `bodyBase64` | `string` | 內容不是文字時才有，代替 `body` |
-| `json()` | `any` | 把 `body` 當 JSON 讀 |
+| `method` | `string` | HTTP 方法 |
+| `path` | `string` | 請求的路徑，例如 `/api/links` |
+| `query` | `string \| null` | `?` 之後的文字，可以用 `new URLSearchParams(query ?? '')` 解析 |
+| `headers` | `object` | 請求的標頭 |
+| `body` | `string \| null` | 請求的內容，最多 8 MB |
+| `bodyBase64` | `string` | 內容不是文字時，以這個屬性取代 `body` |
+| `json()` | `any` | 把 `body` 當成 JSON 解析 |
 
 **回傳**
 
-| 值 | 畫面收到 |
+| 值 | 頁面收到的回應 |
 |---|---|
-| `{ status?, headers?, body? }` | `status` 預設 200。`body` 是物件時送 JSON |
+| `{ status?, headers?, body? }` | `status` 預設是 200。`body` 是物件時以 JSON 送出 |
 | `{ status?, headers?, bodyBase64 }` | 二進位的內容 |
-| 其他的值 | 200 和它的 JSON |
+| 其他的值 | 狀態 200，內容是這個值的 JSON |
 
-丟出錯誤時，畫面收到 500 和 `{ "error": "訊息" }`。沒有註冊時是 404。
+函式丟出錯誤時，頁面收到狀態 500 和 `{ "error": "訊息" }`。沒有註冊函式時，頁面收到 404。
 
-一個請求最久 15 分鐘，包括等使用者回答 `tasks.create`。
+一個請求最長可以執行 15 分鐘，包括等待使用者回答 `tasks.create` 的時間。
 
 ## `on()`
 
@@ -74,25 +73,25 @@ indium.operation.onRequest(fn: (request: PageRequest) => any): void
 indium.on(event: string, fn: (e: object) => any): void
 ```
 
-註冊事件的處理函式。同一個事件只留最後註冊的。每個事件都有 `type`，就是事件的名稱。
+註冊事件的處理函式。同一個事件只保留最後註冊的函式。每個事件物件都有 `type` 屬性，值是事件的名稱。
 
-| 事件 | 送給 |
+| 事件 | 接收的程式 |
 |---|---|
-| [`settings`](#settings) | 全部，正在跑的 |
-| [`task`](#task) | UI、守護進程，正在跑的 |
+| [`settings`](#settings) | 所有正在執行的程式 |
+| [`task`](#task) | 正在執行的 UI 和守護進程 |
 | [`page`](#page) | UI |
-| [瀏覽器的事件](browser.md#事件) | UI、守護進程。沒在跑時會啟動 |
+| [瀏覽器的事件](browser.md#事件) | UI 和守護進程。程式沒有執行時會先啟動 |
 
 ## `settings`
 
 {{called engine.settings}}
 
-使用者存了設定。
+使用者儲存設定時送出的事件。
 
-| 屬性 | 型別 | |
+| 屬性 | 型別 | 說明 |
 |---|---|---|
-| `settings` | `object` | 新的值，和 [`indium.settings`](storage.md#settings) 一樣 |
-| `changed` | `string[]` | 改了的名稱 |
+| `settings` | `object` | 所有設定的新值，內容和 [`indium.settings`](storage.md#settings) 相同 |
+| `changed` | `string[]` | 有變更的設定名稱 |
 
 ```js
 indium.on('settings', ({ settings, changed }) => {
@@ -104,15 +103,17 @@ indium.on('settings', ({ settings, changed }) => {
 
 {{called daemon.task}}
 
-這個插件的任務換了狀態，或被刪掉。進度不會送。
+這個插件的任務改變狀態或被刪除時送出的事件。進度更新不會送出這個事件。
 
-屬性：`task`（[`TaskSummary`](tasks.md#tasksummary)）。
+事件的 `task` 屬性是 [`TaskSummary`](tasks.md#tasksummary)。
 
 ## `page`
 
-UI 用 [`indium.web`](web.md) 開的網頁有消息。屬性和 [`PageEvent`](web.md#pageevent) 一樣，事件的種類在 `type`。
+UI 用 [`indium.web`](web.md) 打開的網頁有消息時送出的事件。屬性和 [`PageEvent`](web.md#pageevent) 相同，消息的種類在 `type`。
 
 ## 範例
+
+以下的插件保存使用者常用的連結，並提供一個按鈕一次下載全部。
 
 {{file examples/bookmarks/plugin.json}}
 

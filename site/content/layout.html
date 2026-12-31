@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="zh-Hant-TW">
+<html lang="{{lang}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<script src="/assets/language.js"></script>
 <title>{{title}}</title>
 <meta name="description" content="{{description}}">
 <meta property="og:title" content="{{title}}">
@@ -11,6 +12,9 @@
 <meta property="og:image" content="https://indium-app.github.io/assets/icon-512.png">
 <meta property="og:url" content="{{url}}">
 <link rel="canonical" href="{{url}}">
+<link rel="alternate" hreflang="zh-Hant" href="https://indium-app.github.io{{chinese}}">
+<link rel="alternate" hreflang="en" href="https://indium-app.github.io{{english}}">
+<link rel="alternate" hreflang="x-default" href="https://indium-app.github.io{{english}}">
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
 <link rel="stylesheet" href="/assets/site.css">
@@ -18,27 +22,28 @@
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="/"><img src="/assets/icon.svg" alt="" width="28" height="28">Indium</a>
-  <nav aria-label="網站">
-    <a href="/#downloads">下載</a>
-    <a href="/#features">特色</a>
-    <a href="/#faq">常見問題</a>
-    <a href="/docs/" data-section="docs">文件</a>
+  <a class="brand" href="{{home}}"><img src="/assets/icon.svg" alt="" width="28" height="28">Indium</a>
+  <nav aria-label="{{navigation}}">
+    <a href="{{home}}#downloads">{{download}}</a>
+    <a href="{{home}}#features">{{features}}</a>
+    <a href="{{home}}#faq">{{questions}}</a>
+    <a href="{{home}}docs/" data-section="docs">{{documentation}}</a>
     <a href="https://github.com/HuJK/indium-download-manager">GitHub</a>
   </nav>
+  <a class="language" href="{{other}}" lang="{{otherLang}}" hreflang="{{otherLang}}" data-language="{{otherCode}}">{{otherName}}</a>
 </header>
 {{body}}
 <footer class="bottom">
-  <nav aria-label="頁尾">
-    <a href="/support/">支援</a>
-    <a href="/privacy/">隱私權</a>
-    <a href="/changelog/">更新紀錄</a>
-    <a href="/docs/">文件</a>
-    <a href="/se/">插件列表(SE)</a>
-    <a href="/extra/">插件商店(Extra)</a>
+  <nav aria-label="{{footer}}">
+    <a href="{{home}}support/">{{support}}</a>
+    <a href="{{home}}privacy/">{{privacy}}</a>
+    <a href="{{home}}changelog/">{{changelog}}</a>
+    <a href="{{home}}docs/">{{documentation}}</a>
+    <a href="{{home}}se/">{{listSE}}</a>
+    <a href="{{home}}extra/">{{listExtra}}</a>
     <a href="https://github.com/HuJK/indium-download-manager">GitHub</a>
   </nav>
-  <p>Indium 是自由軟體，以 GNU GPL 第 3 版授權。iPhone、iPad、App Store 是 Apple Inc. 的商標。</p>
+  <p>{{licence}}</p>
 </footer>
 <script src="/assets/docs.js" defer></script>
 </body>

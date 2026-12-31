@@ -1,15 +1,17 @@
 ---
 title: 打包和安裝
 nav: 打包和安裝
-description: 資料夾裡放什麼，怎麼裝到 App，怎麼做成一個檔案。
+description: 插件資料夾的內容、安裝到 App 測試的方式，以及打包成一個檔案的方式。
 ---
 # 打包和安裝
 
-插件包就是插件的資料夾。
+插件以資料夾的形式存在，開發時可以直接安裝這個資料夾。提供給其他使用者時，通常打包成一個檔案，並經由插件目錄發佈。
+
+以下是資料夾裡可能包含的檔案，只有 `plugin.json` 是必要的：
 
 ```
 my-plugin/
-  plugin.json          一定要有
+  plugin.json          必要的宣告檔
   engine.js            engine.entry
   ui.js                operation.entry
   ui/index.html        pages[].entry
@@ -20,38 +22,38 @@ my-plugin/
   overlay.zip          Linux 的 overlay
 ```
 
-`plugin.json` 裡的路徑都從這個資料夾算起。原始碼和工具的檔案放在裡面也可以，上架時用 [`include`](publish.md#要編譯的插件) 只留要用的。
+`plugin.json` 裡的路徑都以這個資料夾為起點。原始碼和開發工具的檔案也可以放在資料夾裡，上架時用 [`include`](publish.md#需要編譯的插件) 選擇要包含的檔案。
 
-## 每種 runtime 要放什麼
+## 各種 runtime 需要的檔案
 
-| | 要先編譯 | 放進去的 |
+| runtime | 編譯 | 放進資料夾的檔案 |
 |---|---|---|
-| [JavaScript](js.md) | 不用。用到 npm 套件時[打包成一個檔案](js.md#接上-app) | `.js` |
-| [WASM](wasm.md) | `cargo build` 或 `componentize-go` | 一個 `.wasm` |
-| [Linux](linux.md) | 編成 `linux/arm64` | 裝著程式的 `overlay.zip` |
+| [JavaScript](js.md) | 不需要。使用 npm 套件時，必須先[打包成一個檔案](js.md#和-app-溝通) | `.js` |
+| [WASM](wasm.md) | 使用 `cargo build` 或 `componentize-go` | 一個 `.wasm` |
+| [Linux](linux.md) | 編譯成 `linux/arm64` | 包含程式的 `overlay.zip` |
 
-## 裝到 App 測試
+## 安裝到 App 測試
 
-用資料夾安裝，步驟在[第一個插件](start.md#安裝)。
+開發期間可以從資料夾安裝插件，步驟見[第一個插件](start.md#安裝)。
 
-要常常改時，在電腦上開[開發用的插件目錄](https://github.com/HuJK/indium-download-manager/tree/main/Samples/dev-server)，在 App 裡按更新。
+需要頻繁修改時，可以在電腦上執行[開發用的插件目錄](https://github.com/HuJK/indium-download-manager/tree/main/Samples/dev-server)，之後在 App 裡按下更新就能取得新的版本。
 
-- 每次改都把 `version` 加大。
-- `id` 相同就是更新，設定和資料會留著。
-- 紀錄在插件設定頁最下面。
+- 每次修改都要把 `version` 加大。
+- `id` 相同的插件會視為更新，並保留設定和資料。
+- 插件的紀錄位於插件設定頁的最下方。
 
-## 做成一個檔案
+## 打包成一個檔案
 
 ```sh
 market-tool pack ./my-plugin my-plugin.tar
 ```
 
-一樣的檔案，做出來的一定一模一樣。上架不用自己做這一步。[安裝 `market-tool`](publish.md#第一次準備)。
+內容相同的資料夾，打包的結果一定完全相同。上架時會自動執行這個步驟，不需要手動打包。`market-tool` 的安裝方式見[首次上架的準備](publish.md#首次上架的準備)。
 
-## 上架前
+## 上架之前的檢查
 
-- 權限只留用到的，`network` 列得出主機就不要寫 `*`。
-- 有 `icon`、`summary`，和至少一種[翻譯](locales.md)。
-- 守護進程[遵守任務的防火牆](daemon.md#任務的防火牆)。
+- 只宣告實際使用的權限。`network` 能列出具體的主機時，不要使用 `*`。
+- 提供 `icon`、`summary` 和至少一種[翻譯](locales.md)。
+- 守護進程必須[遵守任務的防火牆](daemon.md#任務的防火牆)。
 
-然後[一個指令上架](publish.md)。
+完成之後，可以依照[上架說明](publish.md)發佈插件。

@@ -1,27 +1,29 @@
 ---
 title: 共用的型別
 nav: 共用的型別
-description: 好幾個函式都會用到的：檔案、請求、任務的內容、引擎、handle、代號、分頁。
+description: 多個函式共同使用的型別和概念，包括檔案、請求、任務的內容、引擎、handle、代號和分頁。
 ---
 # 共用的型別
+
+這一頁說明在多個章節裡出現的型別和概念。其他頁面的連結會直接指向對應的項目。
 
 {{summary}}
 
 ## `FileSpec`
 
-要下載的檔案。用在 [`onAdd`](engine.md#engineonadd)、[`tasks.create`](tasks.md#taskscreate)、[`indium.create`](subtasks.md#create)。
+`FileSpec` 描述一個要下載的檔案，用在 [`onAdd`](engine.md#engineonadd) 的回傳值、[`tasks.create`](tasks.md#taskscreate) 和 [`indium.create`](subtasks.md#create)。
 
-可以只寫網址，或寫成物件：
+最簡單的寫法是只提供網址。需要指定其他內容時，使用以下屬性的物件：
 
-| 屬性 | 型別 | |
+| 屬性 | 型別 | 說明 |
 |---|---|---|
-| `request` | `string \| RequestSpec` | 網址或[請求](#requestspec)。也可以寫 `url` |
-| `ref` | `string` | [代號](#代號)，代替 `request` |
-| `webview` | [`Tab`](browser.md#tab) | [分頁](#分頁)，代替 `request`。只有 `tasks.create` 可以用 |
-| `name` | `string?` | 檔名。不寫由網址或伺服器決定 |
-| `path` | `string?` | 子資料夾 |
-| `size` | `number?` | 位元組 |
-| `labels` | `object?` | 自己的資料，值是字串。在 [`descriptor.requests`](#taskdescriptor) 拿回來 |
+| `request` | `string \| RequestSpec` | 網址或[請求](#requestspec)。屬性名稱也可以寫成 `url` |
+| `ref` | `string` | [代號](#代號)，用來取代 `request` |
+| `webview` | [`Tab`](browser.md#tab) | 要轉移的[分頁](#分頁)，用來取代 `request`。只能用在 `tasks.create` |
+| `name` | `string?` | 檔名，省略時由網址或伺服器決定 |
+| `path` | `string?` | 存放檔案的子資料夾 |
+| `size` | `number?` | 檔案的大小，單位是位元組 |
+| `labels` | `object?` | 插件自己的資料，值必須是字串。之後可以從 [`descriptor.requests`](#taskdescriptor) 取得 |
 
 ```js
 { name: '01.jpg', path: '第一章', size: 73400320, request: { url: 'https://cdn.example/1.jpg', headers: { Referer: 'https://photos.example/' } } }
@@ -29,127 +31,129 @@ description: 好幾個函式都會用到的：檔案、請求、任務的內容�
 
 ## `RequestSpec`
 
-一個 HTTP 請求。
+`RequestSpec` 描述一個 HTTP 請求。
 
-| 屬性 | 型別 | |
+| 屬性 | 型別 | 說明 |
 |---|---|---|
-| `url` | `string` | 在 `onAdd` 裡，相對的網址接在使用者貼的後面 |
-| `method` | `string?` | |
-| `headers` | `object?` | |
-| `body` | `string?` | |
-| `cookies` | `'jar'?` | 帶上這個插件的[登入](storage.md#登入) |
-| `proxy` | `string?` | `http://`、`https://`、`socks4a://`、`socks5h://`，帳號密碼寫在網址裡；`none` 是不用代理。SOCKS 的網域由代理查 |
-| `fingerprint` | `string?` | 連線方式裝成 `chrome`、`safari`、`firefox`、`edge` |
-| `skipVerify` | `boolean?` | 不檢查憑證 |
+| `url` | `string` | 網址。在 `onAdd` 裡，相對的網址以使用者貼上的網址為基準 |
+| `method` | `string?` | HTTP 方法 |
+| `headers` | `object?` | 請求的標頭 |
+| `body` | `string?` | 請求的內容 |
+| `cookies` | `'jar'?` | 使用插件的[登入](storage.md#登入) |
+| `proxy` | `string?` | 使用的代理，支援 `http://`、`https://`、`socks4a://` 和 `socks5h://`，帳號和密碼寫在網址裡。`none` 表示不使用代理。使用 SOCKS 時，由代理查詢網域 |
+| `fingerprint` | `string?` | 模仿某個瀏覽器的連線特徵，可以是 `chrome`、`safari`、`firefox` 或 `edge` |
+| `skipVerify` | `boolean?` | 是否略過憑證檢查 |
 
 ## `TaskDescriptor`
 
-任務要下載什麼。在 [`start.descriptor`](engine.md#engineonstart)。
+`TaskDescriptor` 描述一個任務要下載的內容，由 [`start.descriptor`](engine.md#engineonstart) 提供。
 
-| 屬性 | 型別 | |
+| 屬性 | 型別 | 說明 |
 |---|---|---|
-| `requests` | [`RequestSpec[]`](#requestspec) | 每個檔案的請求，順序和 [`start.files`](engine.md#engineonstart) 一樣，加上檔案的 `labels` |
-| `input` | `string?` | 使用者貼的連結，或選的檔名 |
+| `requests` | [`RequestSpec[]`](#requestspec) | 每個檔案的請求，順序和 [`start.files`](engine.md#engineonstart) 相同，並包含檔案的 `labels` |
+| `input` | `string?` | 使用者貼上的連結，或選擇的檔案名稱 |
 | `name` | `string?` | 建議的名稱 |
-| `options` | `object` | [`newTask`、`taskOptions`](settings.md#位置) 的值 |
-| `settings` | `object` | 建立任務時的設定 |
-| `firewall` | [`FirewallRules[]`](permissions.md#防火牆)`?` | 任務的防火牆，每一份都要放行 |
+| `options` | `object` | [`newTask` 和 `taskOptions`](settings.md#位置) 欄位的值 |
+| `settings` | `object` | 建立任務時的插件設定 |
+| `firewall` | [`FirewallRules[]`](permissions.md#防火牆)`?` | 任務的防火牆規則。有多份時，每一份都放行才能連線 |
 
 ## 引擎
 
-| 引擎 | 下載 | 背景 |
+引擎是實際執行下載的部分。App 內建多種引擎，插件的 Task 也是一種引擎。
+
+| 引擎 | 下載的內容 | App 在背景時 |
 |---|---|---|
-| `auto` | 由 App 選：[`accepts`](manifest.md#accepts) 最精確的優先，一樣時選能在背景下載的 | |
-| `builtin/http` | 一般的檔案，可以好幾個 | 會繼續 |
-| `builtin/hls` | `.m3u8` 和 `.mpd`，存成 MP4 | 會繼續 |
-| `builtin/libcurl` | 有 `proxy`、`fingerprint` 或 `skipVerify` 的請求，可以好幾個 | |
-| `builtin/libtorrent`、`builtin/ed2k` | BT；ed2k，可以好幾個。只有完整版有 | |
-| `builtin/webmse` | 網頁用 MSE 播放的影片。只收 [`fullscreen`](browser.md#fullscreen) 和 [`mediaSource`](browser.md#mediasource) 的 `ref`，不用寫 `engine` | |
+| `auto` | 由 App 選擇。[`accepts`](manifest.md#accepts) 最精確的引擎優先，精確程度相同時，選擇能在背景下載的引擎 | |
+| `builtin/http` | 一般的檔案。一個任務可以有多個檔案 | 繼續下載 |
+| `builtin/hls` | `.m3u8` 和 `.mpd` 串流，存成 MP4 | 繼續下載 |
+| `builtin/libcurl` | 使用 `proxy`、`fingerprint` 或 `skipVerify` 的請求。一個任務可以有多個檔案 | |
+| `builtin/libtorrent`、`builtin/ed2k` | BitTorrent 和 ed2k。ed2k 的一個任務可以有多個檔案。只包含在完整版 | |
+| `builtin/webmse` | 網頁以 MSE 播放的影片。只接受 [`fullscreen`](browser.md#fullscreen) 和 [`mediaSource`](browser.md#mediasource) 事件的 `ref`，不需要指定 `engine` | |
 | `self` | 插件自己的 [Task](engine.md) | |
-| 插件的 id | 那個插件的 Task。要宣告 [`engines`](permissions.md)，登入不會交過去 | |
+| 插件的 id | 該插件的 Task。需要宣告 [`engines`](permissions.md) 權限，而且不會把登入交給對方 | |
 
 ### 內建引擎的選項
 
-寫在 [`tasks.create`](tasks.md#taskscreate) 或 [`indium.create`](subtasks.md#create) 的 `options`。沒列出的引擎沒有選項。
+內建引擎的選項寫在 [`tasks.create`](tasks.md#taskscreate) 或 [`indium.create`](subtasks.md#create) 的 `options`。以下沒有列出的引擎沒有選項。
 
 `builtin/webmse`：
 
-| 選項 | 型別 | 預設 | |
+| 選項 | 型別 | 預設 | 說明 |
 |---|---|---|---|
-| `from` | `number \| string` | 自動 | 開始，秒或 `'1:02:03'`。自動：兩小時以內從頭；更長的，從目前位置前 10 分鐘 |
-| `to` | `number \| string` | 播完 | 結束 |
-| `next` | `number \| string` | `4` | 播完後等幾秒，網頁接著播的也下載。`0` 不等，`-1` 或 `'inf'` 一直等 |
+| `from` | `number \| string` | 自動 | 開始的時間，可以是秒數或 `'1:02:03'` 格式的文字。自動時，兩小時以內的影片從頭開始，更長的影片從目前位置的 10 分鐘之前開始 |
+| `to` | `number \| string` | 影片結尾 | 結束的時間 |
+| `next` | `number \| string` | `4` | 連續錄製的等待秒數。影片播完後，網頁在這段時間內播放的下一支影片也會下載。`0` 表示不等待，`-1` 或 `'inf'` 表示一直等待 |
 
-範圍只用在一分鐘以上的影片，不用在廣告。網站給不了那麼前面的，就從它給得出的最早的地方開始；直播寫 `0` 就是這樣。
+範圍只適用於一分鐘以上的影片，不會套用到廣告。網站無法提供指定的開始位置時，從它能提供的最早位置開始。直播可以把 `from` 設為 `0`，從能取得的最早位置開始錄製。
 
 `builtin/hls`：
 
-| 選項 | 型別 | 預設 | |
+| 選項 | 型別 | 預設 | 說明 |
 |---|---|---|---|
-| `height` | `number` | 最高 | 畫面高度的上限，例如 `720`。每種都超過時用最低的 |
+| `height` | `number` | 最高 | 畫面高度的上限，例如 `720`。所有版本都超過上限時，使用最低的版本 |
 
 `builtin/libtorrent`：
 
-| 選項 | 型別 | 預設 | |
+| 選項 | 型別 | 預設 | 說明 |
 |---|---|---|---|
-| `downloadLimit`、`uploadLimit` | `number` | `0` | KB/s，`0` 不限 |
-| `sequential` | `boolean` | `false` | 照順序下載 |
-| `seeding` | `'default' \| 'on' \| 'off'` | `'default'`；子任務是 `'off'` | 完成後做種。`'default'` 照設定 |
-| `trackers` | `string` | | 多加的 tracker，用空白、逗號或換行分開，最多 50 個 |
+| `downloadLimit`、`uploadLimit` | `number` | `0` | 下載和上傳的速度上限，單位是 KB/s。`0` 表示沒有限制 |
+| `sequential` | `boolean` | `false` | 是否依照順序下載 |
+| `seeding` | `'default' \| 'on' \| 'off'` | `'default'`，子任務是 `'off'` | 完成後是否做種。`'default'` 依照使用者的設定 |
+| `trackers` | `string` | | 額外的 tracker，以空白、逗號或換行分隔，最多 50 個 |
 
 ## handle
 
-App 手上的東西交給程式時，程式拿到的是 handle。每種 runtime 的 handle 和操作都一樣。
+有些資源由 App 持有，例如網頁、分頁和使用者選擇的檔案。程式取得的是代表它們的 handle，並透過 handle 的函式操作。每種 runtime 的 handle 內容和可以執行的操作都相同。
 
 ```ts
 { kind: string, id: string, … }
 ```
 
-| `kind` | 操作 | 從哪裡來 |
+| `kind` | 操作 | 取得的方式 |
 |---|---|---|
 | `page` | `navigate`、`state`、`back`、`forward`、`reload`、`stop`、`evaluate`、`addScript`、`record`、`close` | [`indium.web`](web.md)、[`start.pages`](engine.md#engineonstart) |
 | `tab` | `navigate`、`state`、`back`、`forward`、`reload`、`stop`、`evaluate`、`activate`、`requests`、`close` | [`indium.browser`](browser.md) |
-| `file` | `read`、`save` | [使用者選的檔案](files.md#pickedfile) |
+| `file` | `read`、`save` | [使用者選擇的檔案](files.md#pickedfile) |
 | `folder` | `info`、`list`、`read`、`write`、`make`、`move`、`remove` | [`prompt.folder()`](prompt.md#promptfolder) |
 | `task` | `add`、`info`、`pause`、`resume` | [`tasks.create()`](tasks.md#taskscreate)、[`tasks.handle()`](tasks.md#taskshandle) |
 | `subtask` | `pause`、`resume`、`remove` | [`indium.create()`](subtasks.md#create)、[`start.children`](engine.md#engineonstart) |
 
-操作的名稱是 `<kind>.<操作>`，第一個參數是 `id`：
+操作在介面裡的名稱是 `<kind>.<操作>`，第一個參數是 handle 的 `id`：
 
 ```json
 { "type": "call", "id": 4, "method": "file.read", "params": { "id": "f_1a2b3c4d", "offset": 0, "length": 65536 } }
 ```
 
-- `id` 只在這個程式裡有效。程式重新啟動後，從同一個地方再拿一次。
-- 東西不見了（網頁關了、使用者收回、硬碟沒接），操作丟出 `InvalidStateError`。
-- App 給任務的 `page` 和 `file` 恢復不了時，`start` 裡還是同一種 handle，其他屬性照舊，`gone` 是原因；沒事時是 `null`。
-- [代號](types.md#代號) `ref` 不是 handle：沒有操作，只能交回去下載，用一次。
+- `id` 只在目前執行的程式裡有效。程式重新啟動之後，必須以原本的方式重新取得。
+- 對象已經不存在時，例如網頁關閉、使用者收回權限或硬碟沒有連接，操作會丟出 `InvalidStateError`。
+- App 無法恢復任務的 `page` 或 `file` 時，`start` 仍會提供相同種類的 handle，其他屬性保持不變，並以 `gone` 說明原因。正常時 `gone` 是 `null`。
+- [代號](types.md#代號) `ref` 不是 handle。代號沒有可以執行的操作，只能交回 App 下載一次。
 
-要變成各種 runtime 原生的物件，見 [Runtime](runtime.md#handle-變成原生的物件)。
+各種 runtime 也可以把 handle 轉換成習慣使用的物件，見 [Runtime](runtime.md#handle-和原生物件)。
 
 ## 代號
 
-瀏覽器和網頁找到的東西用 `ref` 交給程式。它代表那個請求本身，連同 cookie 和 Referer，程式看不到內容，交回去就能下載。
+瀏覽器和背景網頁找到可以下載的內容時，會以代號 `ref` 交給程式。代號代表網頁的請求本身，包括 cookie 和 Referer。程式看不到請求的內容，但可以把代號交回 App 下載。
 
-| 來源 | 有效 |
+| 來源 | 有效的期間 |
 |---|---|
-| [`download`](browser.md#download)、[`fullscreen`](browser.md#fullscreen)、[`mediaSource`](browser.md#mediasource) 事件 | 一次，處理函式結束前；`download` 是 5 秒內 |
-| [`sniff`](browser.md#sniff) 事件、[`Tab.requests()`](browser.md#tab) | 分頁關掉前 |
-| [`PageEvent`](web.md#pageevent) | 一次，處理函式結束前 |
+| [`download`](browser.md#download)、[`fullscreen`](browser.md#fullscreen)、[`mediaSource`](browser.md#mediasource) 事件 | 只能使用一次，而且必須在處理函式結束之前。`download` 必須在 5 秒內使用 |
+| [`sniff`](browser.md#sniff) 事件、[`Tab.requests()`](browser.md#tab) | 分頁關閉之前 |
+| [`PageEvent`](web.md#pageevent) | 只能使用一次，而且必須在處理函式結束之前 |
 
-網頁自己做的檔案（`blob:`、表單的回應）只有代號拿得到，要自己一個任務。
+網頁自己產生的檔案，例如 `blob:` 和表單的回應，只能以代號取得，而且必須單獨放在一個任務裡。
 
 ## 分頁
 
-把[分頁](browser.md#tab)交給自己的 Task：
+UI 可以把瀏覽器的[分頁](browser.md#tab)轉移給自己的 Task，讓 Task 繼續操作使用者已經打開的網頁：
 
 ```js
 await indium.tasks.create({ name: tab.title, files: [{ webview: tab }], engine: 'self' });
 ```
 
-- 分頁只有一個，只能轉移，不能複製。任務開始後就是任務的，使用者看不到它，任務結束時跟著關。任務排隊時它還在瀏覽器裡。
-- UI 收到 [`tabTransferred`](browser.md#tabtransferred)，之後還能 `evaluate`、`navigate`，不能 `close`、`activate`，也不能再交出去。
-- Task 在 [`start.pages`](engine.md#engineonstart) 拿到它，`given` 是 `true`。暫停時留著。App 重開過，或排隊時使用者關了它，拿到的 `gone` 不是 `null`：
+- 轉移之後，分頁屬於任務，不會產生複本。使用者看不到這個分頁，任務結束時分頁也會關閉。任務仍在排隊時，分頁會留在瀏覽器裡。
+- 轉移完成時，UI 會收到 [`tabTransferred`](browser.md#tabtransferred) 事件。UI 之後仍然可以使用 `evaluate` 和 `navigate`，但不能使用 `close` 和 `activate`，也不能再次轉移。
+- Task 從 [`start.pages`](engine.md#engineonstart) 取得這個分頁，它的 `given` 是 `true`。任務暫停時分頁仍然保留。如果 App 重新啟動過，或使用者在任務排隊時關閉了分頁，`gone` 會說明原因，這時需要重新打開網頁：
 
 ```js
 indium.engine.onStart(async ({ pages: [page] }) => {
@@ -158,4 +162,4 @@ indium.engine.onStart(async ({ pages: [page] }) => {
 });
 ```
 
-- Task 的 [`parameters`](manifest.md#parameters) 要有 `webview`。
+- Task 的 [`parameters`](manifest.md#parameters) 必須包含 `webview`。

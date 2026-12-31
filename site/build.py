@@ -287,8 +287,9 @@ class Markdown:
 
 # ---- The downloads of the first page (site/content/downloads.json, filled in by scripts/downloads.py) ----
 
-def downloads():
-    """A panel for each system, with its files by CPU. assets/download.js picks the visitor's; without it all are shown."""
+def downloads(changes):
+    """A panel for each system, with its files by CPU. assets/download.js picks the visitor's; without it all are shown.
+    `changes` is the page of what is new, which has to know the version that is offered here."""
     the, words = json.loads((CONTENT / "downloads.json").read_text(encoding="utf-8")), SITE_TEXTS["downloads"]
     left, tabs, panels = dict(the["published"]), "", ""
     version, stage = the["version"], the["stage"]
@@ -313,7 +314,10 @@ def downloads():
                    f'data-soon="{words["notYet"].format(short)}"><h3>{name}</h3><ul>{rows}</ul>{needs}</div>')
     if left:
         sys.exit(f"downloads.json: published, but of no system: {', '.join(left)}")
-    return f'<p class="sub">{version} {stage.capitalize()}</p>'.replace(" </p>", "</p>") + f'<div class="downloads"><div class="systems" role="tablist" aria-label="{words["systems"]}" hidden>{tabs}</div><div>{panels}</div></div>'
+    if f"{version} {stage}".strip() not in [text for level, _, text in changes.headings if level == 2]:
+        sys.exit(f"{changes.source.relative_to(ROOT)} has nothing about {version} {stage}".strip())
+    shown = f"{version} {stage.capitalize()}".strip()
+    return f'<p class="sub">{shown}・<a href="{changes.url}">{words["changes"]}</a></p>' + f'<div class="downloads"><div class="systems" role="tablist" aria-label="{words["systems"]}" hidden>{tabs}</div><div>{panels}</div></div>'
 
 
 # ---- The site ----
@@ -362,7 +366,7 @@ def main(out):
                 links.append((page, href))
             page.anchors.update({a: 1 for a in re.findall(r'id="([^"]+)"', page.text)})
 
-    bodies["index"] = bodies["index"].replace("{{downloads}}", downloads())
+    bodies["index"] = bodies["index"].replace("{{downloads}}", downloads(pages["changelog"]))
     layouts = {language: (CONTENT / name).read_text(encoding="utf-8") for language, name in (("", "layout.html"), ("en", "layout-en.html"))}
     for page in pages.values():
         title = page.meta.get("title") or next((t for level, _, t in page.headings if level == 1), None)

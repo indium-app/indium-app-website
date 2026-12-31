@@ -1,5 +1,5 @@
 {
-  "version": "0.4.1",
+  "version": "0.4.2",
   "stage": "alpha",
   "from": "https://github.com/HuJK/indium-download-manager/releases/download/{tag}/",
   "cpus": {"x64": "x64", "arm64": "ARM64"},
@@ -51,26 +51,26 @@
           "entitlements": [],
           "privacy": {"NSLocalNetworkUsageDescription": "For downloading files on your local network, or when a plug-in you allowed connects to a device on it."}
         },
-        "versions": [{"version": "0.4.1", "buildVersion": "7", "date": "2026-12-31T10:50:05Z", "downloadURL": "https://github.com/HuJK/indium-download-manager/releases/download/v0.4.1-alpha/Indium-0.4.1-ios.ipa", "size": 32294233, "minOSVersion": "17.0", "marketingVersion": "0.4.1 alpha", "sha256": "0e97f608b285e1f4509ec97b69fa9ee49ee9d3c83fc285b053fb15740afd82d5"}]
+        "versions": [{"version": "0.4.2", "buildVersion": "8", "date": "2026-12-31T16:18:58Z", "downloadURL": "https://github.com/HuJK/indium-download-manager/releases/download/v0.4.2-alpha/Indium-0.4.2-ios.ipa", "size": 32300122, "minOSVersion": "17.0", "marketingVersion": "0.4.2 alpha", "sha256": "4446a0b4d46efeac4dd8c324031ff7a00176b40114aa51c301f58a2df67684e3"}]
       }
     ],
     "news": []
   },
   "published": {
-    "Indium-0.4.1-android-arm64.apk": 140646459,
-    "Indium-0.4.1-ios.ipa": 32294233,
-    "Indium-0.4.1-linux-arm64.AppImage": 246397448,
-    "Indium-0.4.1-linux-arm64.deb": 106715324,
-    "Indium-0.4.1-linux-arm64.flatpak": 107044616,
-    "Indium-0.4.1-linux-arm64.rpm": 115407895,
-    "Indium-0.4.1-linux-x64.AppImage": 259316216,
-    "Indium-0.4.1-linux-x64.deb": 114241456,
-    "Indium-0.4.1-linux-x64.flatpak": 114397984,
-    "Indium-0.4.1-linux-x64.rpm": 120274044,
-    "Indium-0.4.1-macos-arm64.dmg": 34761566,
-    "Indium-0.4.1-windows-arm64-portable.zip": 146345706,
-    "Indium-0.4.1-windows-arm64-setup.exe": 117402578,
-    "Indium-0.4.1-windows-x64-portable.zip": 158438754,
-    "Indium-0.4.1-windows-x64-setup.exe": 126151317
+    "Indium-0.4.2-android-arm64.apk": 140646459,
+    "Indium-0.4.2-ios.ipa": 32300122,
+    "Indium-0.4.2-linux-arm64.AppImage": 246393352,
+    "Indium-0.4.2-linux-arm64.deb": 106719076,
+    "Indium-0.4.2-linux-arm64.flatpak": 106853312,
+    "Indium-0.4.2-linux-arm64.rpm": 115421946,
+    "Indium-0.4.2-linux-x64.AppImage": 259324408,
+    "Indium-0.4.2-linux-x64.deb": 114237260,
+    "Indium-0.4.2-linux-x64.flatpak": 114097568,
+    "Indium-0.4.2-linux-x64.rpm": 120274838,
+    "Indium-0.4.2-macos-arm64.dmg": 34775080,
+    "Indium-0.4.2-windows-arm64-portable.zip": 146350408,
+    "Indium-0.4.2-windows-arm64-setup.exe": 117405766,
+    "Indium-0.4.2-windows-x64-portable.zip": 158442114,
+    "Indium-0.4.2-windows-x64-setup.exe": 126156087
   }
 }
